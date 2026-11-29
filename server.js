@@ -1419,6 +1419,7 @@ app.put('/api/owner/result-theme',auth,ownerOnly,(req,res)=>{
  res.setHeader('Cache-Control','no-store');
  return res.json({ok:true,enabled});
 });
+require('./leaderboard-visibility').installLeaderboardVisibility(app, {db, auth, ownerOnly, audit});
 app.use(canonicalRedirect);
 app.get(['/','/owner-portal','/verify-certificate'],sendPublicIndex);
 // SEO: keep old backup HTML accessible but exclude it from search indexing.
