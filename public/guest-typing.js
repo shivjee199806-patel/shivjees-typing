@@ -275,9 +275,18 @@ async function startMatter(id){
   if(e.code==='GUEST_LIMIT_REACHED')$('loginGate').classList.remove('hidden');
  }finally{state.pending=false}
 }
+function trackAttempt(event, details={}){
+ window.jpTrack?.(event,{
+  test_mode:state.mode,
+  language:state.current.passage.language,
+  user_type:'guest',
+  ...details
+ });
+}
 function startClock(){
  if(state.started||state.done)return;
  state.started=true;state.startTime=Date.now();state.deadline=Date.now()+state.duration*1000;
+ trackAttempt('test_start');
  state.timer=setInterval(tick,200);tick();
 }
 function typingChanged(){
@@ -317,6 +326,10 @@ function submitTest(auto=false){
  $('accuracy').textContent=accuracy.toFixed(1)+'%';$('mistakes').textContent=String(mistakes);
  $('resultNotes').textContent='Guest result is a practice estimate. Backspaces: '+state.backspaces+'. Detailed official counting and saved test history are available after login.';
  $('result').classList.remove('hidden');
+ if(typedWords.length)trackAttempt('test_complete',{
+  attempt_status:auto?'ended':'submitted',
+  duration_seconds:Math.round(state.elapsed)
+ });
  $('result').scrollIntoView({behavior:'smooth'});
  updateQuota();showMatters();
  if(['practice','exam'].every(m=>remaining(m,'English')===0&&remaining(m,'Hindi')===0)){$('loginGate').classList.remove('hidden');$('nextBtn').textContent='Login to Continue'}
