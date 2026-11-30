@@ -3238,14 +3238,13 @@ body.jp-home-clean-sky.public-landing .jp-home-test-actions .btn.btn-white{
   border-color:#8aaed3!important;
 }
 body.jp-home-premium-dark.public-landing .jp-home-test-actions .btn.btn-primary{background:#6d28d9!important}
-body.jp-home-premium-dark.public-landing :is(.jp-home-result-sample,.jp-home-exam-grid a){
+body.jp-home-premium-dark.public-landing .jp-home-result-sample{
   color:var(--jp-home-ink);
   background:var(--jp-home-card);
   border-color:var(--jp-home-line);
 }
 body.jp-home-premium-dark.public-landing .jp-home-result-sample dl div{border-color:var(--jp-home-line)}
-body.jp-home-premium-dark.public-landing :is(.jp-home-result-sample dt,.jp-home-exam-grid a>span){color:var(--jp-home-muted)}
-body.jp-home-premium-dark.public-landing .jp-home-exam-grid .jp-home-exam-cta{color:#d8b4fe}
+body.jp-home-premium-dark.public-landing .jp-home-result-sample dt{color:var(--jp-home-muted)}
 body.public-landing :is(.jp-home-test-actions .btn,.jp-home-exam-grid a):focus-visible{
   outline:2px solid #2563eb;
   outline-offset:3px;
@@ -3267,12 +3266,82 @@ body.public-landing .jp-home-test-hero{grid-template-columns:minmax(0,1.4fr) min
 .jp-home-result-sample dd{margin:5px 0 0;font-size:clamp(19px,2.2vw,28px);font-weight:750;line-height:1.15}
 .jp-home-result-sample dd small{font-size:.55em}
 .jp-home-exams .public-title{margin-bottom:16px}
-.jp-home-exam-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.jp-home-exam-grid a{display:flex;flex-direction:column;gap:6px;padding:18px;color:#142d49;background:#f8fbff;border:1px solid #d7e5f5;border-radius:16px;text-decoration:none}
-.jp-home-exam-grid a:hover,.jp-home-exam-grid a:focus-visible{border-color:#2763b6;box-shadow:0 3px 10px #174a8333}
-.jp-home-exam-grid strong{font-size:1.05rem}
-.jp-home-exam-grid a>span{font-size:.9rem;color:#425a73}
-.jp-home-exam-grid .jp-home-exam-cta{margin-top:4px;color:#174c91;font-weight:750}
+.jp-home-exam-grid{
+  --exam-card-surface:#f8fbff;
+  --exam-card-ink:#142d49;
+  --exam-card-muted:#425a73;
+  --exam-card-border:#d7e5f5;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+.jp-home-exam-grid a{
+  --exam-accent:#a84216;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  padding:22px 20px 17px;
+  color:var(--exam-card-ink);
+  background:var(--exam-card-surface);
+  background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--exam-accent) 13%,transparent),transparent 67%),var(--exam-card-surface);
+  border:1px solid var(--exam-card-border);
+  border-top:3px solid var(--exam-accent);
+  border-radius:16px;
+  box-shadow:0 5px 16px #07152914;
+  text-decoration:none;
+}
+.jp-home-exam-grid a:nth-child(2){--exam-accent:#164f9d}
+.jp-home-exam-grid a:nth-child(3){--exam-accent:#136246}
+.jp-home-exam-grid strong{font-size:1.12rem;line-height:1.4}
+.jp-home-exam-grid a>span{font-size:.9rem;color:var(--exam-card-muted)}
+.jp-home-exam-grid .jp-home-exam-cta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:auto;
+  padding-top:9px;
+  color:var(--exam-accent);
+  font-weight:750;
+}
+.jp-home-exam-cta>span{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:34px;
+  height:34px;
+  color:var(--exam-accent);
+  background:color-mix(in srgb,var(--exam-accent) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--exam-accent) 30%,transparent);
+  border-radius:50%;
+  font-size:1.1rem;
+}
+body.jp-home-premium-dark.public-landing .jp-home-exam-grid{
+  --exam-card-surface:var(--jp-home-card);
+  --exam-card-ink:var(--jp-home-ink);
+  --exam-card-muted:var(--jp-home-muted);
+  --exam-card-border:var(--jp-home-line);
+}
+body.jp-home-premium-dark.public-landing .jp-home-exam-grid a:nth-child(1){--exam-accent:#ffae80}
+body.jp-home-premium-dark.public-landing .jp-home-exam-grid a:nth-child(2){--exam-accent:#9cc9ff}
+body.jp-home-premium-dark.public-landing .jp-home-exam-grid a:nth-child(3){--exam-accent:#89e1bb}
+.jp-home-exam-grid a:focus-visible{
+  border-color:var(--exam-accent);
+  box-shadow:0 8px 22px #07152933;
+}
+@media(hover:hover){
+  .jp-home-exam-grid a:hover{
+    border-color:var(--exam-accent);
+    box-shadow:0 12px 26px #07152940;
+  }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .jp-home-exam-grid a{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+  .jp-home-exam-cta>span{transition:transform .22s ease}
+  .jp-home-exam-grid a:hover{transform:translateY(-5px)}
+  .jp-home-exam-grid a:hover .jp-home-exam-cta>span{transform:translateX(3px)}
+}
 body.public-landing #motivation>.jp-motivation-rotator{display:grid;place-items:center;min-height:3rem;margin:0 0 14px;text-align:center;font-size:clamp(16px,2.25vw,24px);font-weight:750;color:inherit}
 body.public-landing #motivation .jp-motivation-lines span{justify-content:center}
 @media(max-width:780px){
