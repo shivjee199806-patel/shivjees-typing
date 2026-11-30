@@ -3217,6 +3217,40 @@ body.public-landing.jp-home-clean-sky header.topbar{background:linear-gradient(1
 }
 </style>
 <style id="jp-home-test-entry">
+/* The Original and Clean Sky headers have light surfaces, including the active tab area. */
+body.public-landing:not(.jp-home-premium-dark):not(.exam-mode) header.topbar{
+  background:linear-gradient(180deg,#f8fbff,#eef5ff)!important;
+}
+body.public-landing:not(.jp-home-premium-dark):not(.exam-mode) header.topbar .brand strong{color:#142d49!important}
+body.public-landing:not(.jp-home-premium-dark):not(.exam-mode) header.topbar .brand small{color:#495e78!important}
+body.public-landing:not(.jp-home-premium-dark):not(.exam-mode) header.topbar .topnav a:is(.active,:hover,:focus-visible){
+  background:#194781!important;
+  border-color:#194781!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+body.public-landing:not(.jp-home-premium-dark):not(.exam-mode) header.topbar .topnav a:is(.active,:hover,:focus-visible)::before{color:#fff!important}
+body.public-landing .jp-home-test-actions .btn.btn-primary{background:#b8410b!important;color:#fff!important}
+body.jp-home-clean-sky.public-landing .jp-home-test-actions .btn.btn-primary{background:#1d4ed8!important}
+body.jp-home-clean-sky.public-landing .jp-home-test-actions .btn.btn-white{
+  background:#fff!important;
+  color:#17324d!important;
+  border-color:#8aaed3!important;
+}
+body.jp-home-premium-dark.public-landing .jp-home-test-actions .btn.btn-primary{background:#6d28d9!important}
+body.jp-home-premium-dark.public-landing :is(.jp-home-result-sample,.jp-home-exam-grid a){
+  color:var(--jp-home-ink);
+  background:var(--jp-home-card);
+  border-color:var(--jp-home-line);
+}
+body.jp-home-premium-dark.public-landing .jp-home-result-sample dl div{border-color:var(--jp-home-line)}
+body.jp-home-premium-dark.public-landing :is(.jp-home-result-sample dt,.jp-home-exam-grid a>span){color:var(--jp-home-muted)}
+body.jp-home-premium-dark.public-landing .jp-home-exam-grid .jp-home-exam-cta{color:#d8b4fe}
+body.public-landing :is(.jp-home-test-actions .btn,.jp-home-exam-grid a):focus-visible{
+  outline:2px solid #2563eb;
+  outline-offset:3px;
+}
+body.jp-home-premium-dark.public-landing :is(.jp-home-test-actions .btn,.jp-home-exam-grid a):focus-visible{outline-color:#d8b4fe}
 body.public-landing .jp-home-test-hero{grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);min-height:0;padding-top:clamp(36px,6vw,88px);padding-bottom:clamp(36px,6vw,88px);gap:clamp(24px,5vw,68px)}
 .jp-home-test-hero h1{font-size:clamp(38px,5.2vw,70px);line-height:1.16;margin:0 0 14px;letter-spacing:-.045em;overflow-wrap:normal}
 .jp-home-test-hero .logo-medallion{width:min(100%,290px)}
