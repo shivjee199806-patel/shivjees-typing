@@ -58,3 +58,13 @@ test('Browser fixture: exam steps, legacy Back, search retention, practice steps
   assert.match(run.stdout||'',/<output id="out">PASS<\/output>/, (run.stdout||'').match(/<output[^>]*>[^<]*/)?.[0]||run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test('Decorated search and navigation have hover, focus, disabled and reduced-motion styles',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../public/step-navigation.css'),'utf8');
+ assert.match(css,/#app #examSearch:hover/);
+ assert.match(css,/button:not\(:disabled\):hover/);
+ assert.match(css,/button\[data-step="1"\]/);
+ assert.match(css,/button:focus-visible/);
+ assert.match(css,/button:disabled/);
+ assert.match(css,/prefers-reduced-motion: reduce/);
+ assert.doesNotMatch(css,/#typing|\.typed-correct|\.typed-wrong/);
+});

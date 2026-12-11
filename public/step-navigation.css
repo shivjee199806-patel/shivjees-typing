@@ -1,27 +1,99 @@
-/* Always-visible browse controls; no typing/result styling. */
+/* Premium browse controls only. No typing, timer or result styling. */
 #app #examSearch, #app #pickerSearch {
-  border: 2px solid #b45309 !important;
-  background: #fff7e6 !important;
-  color: #172554 !important;
+  box-sizing: border-box;
+  border: 2px solid #e3a238 !important;
+  border-radius: 15px !important;
+  background: linear-gradient(115deg, #fff3d2 0%, #fffaf0 45%, #ffffff 100%) !important;
+  color: #243354 !important;
+  font-size: 14px;
   font-weight: 650;
-  box-shadow: 0 0 0 3px #fbbf2433 !important;
-  min-height: 42px;
+  min-height: 49px;
+  box-shadow: 0 3px 12px #d9770620, 0 0 0 3px #fbbf2422 !important;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-#app #examSearch::placeholder, #app #pickerSearch::placeholder { color: #57411d !important; opacity: 1; }
-#app .exam-searchbox:has(#examSearch) { color: #92400e !important; }
-#app #examSearch:focus, #app #pickerSearch:focus { outline: 3px solid #2563eb !important; outline-offset: 2px; }
+#app #examSearch::placeholder, #app #pickerSearch::placeholder { color: #785926 !important; opacity: 1; }
+#app .exam-searchbox:has(#examSearch) { position: relative; }
+#app .exam-searchbox:has(#examSearch) #examSearch { padding-left: 51px !important; }
+#app .exam-searchbox:has(#examSearch) span {
+  z-index: 1; left: 8px; width: 33px; height: 33px; display: grid; place-items: center;
+  background: linear-gradient(145deg,#ffdc7d,#f7ad35); color: #653600 !important;
+  font-size: 25px; font-weight: 800; line-height: 1;
+  border: 1px solid #e59d32; border-radius: 10px;
+  box-shadow: 0 2px 5px #a9631c24; pointer-events: none;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+#app #examSearch:hover, #app #pickerSearch:hover {
+  border-color: #d68112 !important;
+  box-shadow: 0 5px 19px #d9770633, 0 0 0 4px #fbbf2433 !important;
+}
+#app .exam-searchbox:has(#examSearch:hover) span,
+#app .exam-searchbox:focus-within span { background: #ffbc49; box-shadow: 0 3px 9px #b4530933; }
+#app #examSearch:focus, #app #pickerSearch:focus {
+  outline: 2px solid #b36c08 !important; outline-offset: 2px;
+  border-color: #d97706 !important;
+  box-shadow: 0 5px 20px #d9770633, 0 0 0 5px #fbbf2444 !important;
+}
 #jp-step-navigation {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
-  padding: 8px 12px; margin: 0 0 12px; border-radius: 12px;
-  border: 1px solid #93b5ff; background: #edf4ff;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding: 10px 14px; margin: 0 0 15px; border-radius: 16px;
+  border: 1px solid #b9ceef;
+  background: linear-gradient(110deg, #f2f7ff, #ffffff 54%, #eef9f4);
+  box-shadow: 0 4px 13px #234f8914;
 }
 #jp-step-navigation button, #app button.jp-step-legacy-back {
-  background: #1746a2 !important; color: #fff !important; border: 2px solid #12377f !important;
-  border-radius: 9px; padding: 9px 17px; font-weight: 800; min-height: 42px;
-  box-shadow: 0 3px 8px #1645a333; cursor: pointer;
+  --jp-button-bg: linear-gradient(135deg,#3277e1,#1947ab 55%,#153b8e);
+  --jp-button-hover: linear-gradient(135deg,#448bf2,#245bd0 55%,#1949af);
+  --jp-button-shadow: #1d4ed54d;
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; white-space: nowrap;
+  background: var(--jp-button-bg) !important; color: #fff !important;
+  border: 1px solid #163f9d !important; border-radius: 12px;
+  padding: 10px 21px; font-size: 14px; font-weight: 800; min-height: 46px;
+  box-shadow: 0 4px 10px var(--jp-button-shadow), inset 0 1px 0 #ffffff40;
+  cursor: pointer; transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
 }
-#jp-step-navigation button:not(:disabled):hover, #app button.jp-step-legacy-back:hover { background: #103477 !important; }
-#jp-step-navigation button:focus-visible, #app button.jp-step-legacy-back:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-#jp-step-navigation button:disabled { background:#e0e7f0 !important;color:#475569 !important;border-color:#b3c0d2 !important;box-shadow:none;cursor:not-allowed; }
-#jp-step-navigation span { font-size: 12px; font-weight: 700; color: #234478; }
-@media(max-width: 480px) { #jp-step-navigation { gap: 7px; padding: 8px; } #jp-step-navigation span { flex-basis:100%; } }
+#jp-step-navigation button[data-step="1"] {
+  --jp-button-bg: linear-gradient(135deg,#239e80,#10765f 55%,#085b49);
+  --jp-button-hover: linear-gradient(135deg,#31b696,#13866b 55%,#0b7059);
+  --jp-button-shadow: #0b866448;
+  border-color: #08644f !important;
+}
+#jp-step-navigation button:not(:disabled)::before, #app button.jp-step-legacy-back:not(:disabled)::before {
+  content: ''; position: absolute; pointer-events: none; inset: 0;
+  background: linear-gradient(115deg,transparent 25%,#ffffff29 45%,transparent 65%);
+  transform: translateX(-110%); transition: transform .5s ease;
+}
+@media (hover: hover) {
+  #jp-step-navigation button:not(:disabled):hover, #app button.jp-step-legacy-back:not(:disabled):hover {
+    background: var(--jp-button-hover) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px var(--jp-button-shadow), inset 0 1px 0 #ffffff40;
+  }
+  #jp-step-navigation button:not(:disabled):hover::before, #app button.jp-step-legacy-back:not(:disabled):hover::before {
+    transform: translateX(110%);
+  }
+}
+#jp-step-navigation button:not(:disabled):active, #app button.jp-step-legacy-back:not(:disabled):active { transform: translateY(1px); box-shadow: 0 2px 5px var(--jp-button-shadow); }
+#jp-step-navigation button:focus-visible, #app button.jp-step-legacy-back:focus-visible { outline: 3px solid #d97706; outline-offset: 3px; }
+#jp-step-navigation button:disabled {
+  background: linear-gradient(135deg,#f5f7fb,#e1e7f0) !important;
+  color: #53647d !important; border-color: #bfcbdc !important; box-shadow: none; cursor: not-allowed;
+}
+#jp-step-navigation span { margin-left: auto; font-size: 12px; font-weight: 750; color: #365a87; }
+body[data-theme="dark"] #jp-step-navigation { background: linear-gradient(110deg,#172b48,#13243b 60%,#14362e); border-color: #3d5879; }
+body[data-theme="dark"] #jp-step-navigation span { color: #d2e4ff; }
+body[data-theme="dark"] #jp-step-navigation button:disabled { background: #21334b !important; color: #aabbd0 !important; border-color: #465e7e !important; }
+body[data-theme="dark"] #app #examSearch, body[data-theme="dark"] #app #pickerSearch {
+  background: linear-gradient(115deg,#3a2b15,#261f15) !important; color: #ffedc5 !important;
+}
+body[data-theme="dark"] #app #examSearch::placeholder, body[data-theme="dark"] #app #pickerSearch::placeholder { color: #e9cd94 !important; }
+@media(max-width: 480px) {
+  #jp-step-navigation { gap: 9px; padding: 9px; }
+  #jp-step-navigation button { flex: 1 1 0; padding: 9px 12px; }
+  #jp-step-navigation span { flex-basis: 100%; margin-left: 0; text-align: center; }
+}
+@media(prefers-reduced-motion: reduce) {
+  #app #examSearch, #app #pickerSearch, #app .exam-searchbox:has(#examSearch) span,
+  #jp-step-navigation button, #app button.jp-step-legacy-back { transition: none !important; transform: none !important; }
+  #jp-step-navigation button::before, #app button.jp-step-legacy-back::before { display: none; }
+}
