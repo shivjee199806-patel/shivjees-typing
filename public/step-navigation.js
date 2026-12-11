@@ -104,7 +104,7 @@
       bar = document.createElement('nav');
       bar.id = 'jp-step-navigation';
       bar.setAttribute('aria-label', 'Section navigation steps');
-      bar.innerHTML = '<button type="button" data-step="-1">← Back</button><button type="button" data-step="1">Forward →</button><span>One step at a time</span>';
+      bar.innerHTML = '<button type="button" data-step="-1">← Back</button><button type="button" data-step="1">Forward →</button>';
       bar.addEventListener('click', e => {
         const button = e.target.closest('button[data-step]');
         if (button) void step(Number(button.dataset.step));

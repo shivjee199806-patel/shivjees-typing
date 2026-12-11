@@ -103,3 +103,11 @@ test('Practice and learning show a single pair; live remains excluded',()=>{
  assert.match(css,/button.jp-step-duplicate-back \{ display: none !important/);
  assert.match(js,/!\['exams', 'practice', 'learning'\].includes/);
 });
+
+test('Live list hides repeated schedule copy, but not countdown or live timer controls',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../public/step-navigation.css'),'utf8');
+ const js=fs.readFileSync(path.join(__dirname,'../public/step-navigation.js'),'utf8');
+ assert.match(css,/\.live-test-banner:has\(> button\[onclick="location\.hash='#live-history'"\]\) \+ \.live-schedule-note/);
+ assert.doesNotMatch(css,/#liveRoomClock|#liveRoomKeyboard|\.live-countdown|\.live-table/);
+ assert.doesNotMatch(js,/One step at a time/);
+});

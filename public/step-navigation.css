@@ -80,9 +80,7 @@
   background: linear-gradient(135deg,#f5f7fb,#e1e7f0) !important;
   color: #53647d !important; border-color: #bfcbdc !important; box-shadow: none; cursor: not-allowed;
 }
-#jp-step-navigation span { margin-left: 0; font-size: 12px; font-weight: 750; color: #365a87; }
 body[data-theme="dark"] #jp-step-navigation { background: linear-gradient(110deg,#172b48,#13243b 60%,#14362e); border-color: #3d5879; }
-body[data-theme="dark"] #jp-step-navigation span { color: #d2e4ff; }
 body[data-theme="dark"] #jp-step-navigation button:disabled { background: #21334b !important; color: #aabbd0 !important; border-color: #465e7e !important; }
 body[data-theme="dark"] #app #examSearch, body[data-theme="dark"] #app #pickerSearch {
   background: linear-gradient(115deg,#15344c,#133b40) !important; color: #e3f6ff !important;
@@ -91,7 +89,6 @@ body[data-theme="dark"] #app #examSearch::placeholder, body[data-theme="dark"] #
 @media(max-width: 480px) {
   #jp-step-navigation { gap: 9px; padding: 9px; width: min(100%, 340px); }
   #jp-step-navigation button { flex: 1 1 0; padding: 9px 12px; }
-  #jp-step-navigation span { flex-basis: 100%; margin-left: 0; text-align: center; }
 }
 @media(prefers-reduced-motion: reduce) {
   #app #examSearch, #app #pickerSearch, #app .exam-searchbox:has(#examSearch) span,
@@ -104,8 +101,14 @@ body[data-theme="dark"] #app #examSearch::placeholder, body[data-theme="dark"] #
 #jp-step-navigation.jp-step-inline {
   width: auto; max-width: 100%; margin: 0; padding: 5px 7px; gap: 8px; flex: 0 1 auto;
 }
-#jp-step-navigation.jp-step-inline span { display: none; }
 #jp-step-navigation.jp-step-inline button { min-height: 42px; padding: 8px 14px; }
 @media(max-width: 480px) {
   #jp-step-navigation.jp-step-inline { flex: 0 0 auto; max-width: 100%; }
+}
+
+/* Hide only redundant explanatory text on the scheduled Live Tests list.
+   The Live Room banner and countdown instructions have a different action. */
+#app .live-test-banner:has(> button[onclick="location.hash='#live-history'"]) > div > h1 + div,
+#app .live-test-banner:has(> button[onclick="location.hash='#live-history'"]) + .live-schedule-note {
+  display: none !important;
 }
