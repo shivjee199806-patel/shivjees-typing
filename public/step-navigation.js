@@ -90,6 +90,16 @@
         const button = e.target.closest('button[data-step]');
         if (button) void step(Number(button.dataset.step));
       });
+    }
+    // Keep the controls inside the page, close to the current section heading.
+    // Reposition only when necessary (the app observer also sees our own mutations).
+    const anchor = app.querySelector(
+      s.kind === 'instructions' ? '.exam-precheck > h1' :
+      s.section === 'exams' && s.kind !== 'root' ? '.picker-hero' : '.page-title'
+    );
+    if (anchor) {
+      if (anchor.nextElementSibling !== bar) anchor.after(bar);
+    } else if (app.firstElementChild !== bar) {
       app.prepend(bar);
     }
     for (const button of bar.querySelectorAll('button')) {
