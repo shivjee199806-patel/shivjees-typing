@@ -24,7 +24,12 @@
       return true;
     }
   }
-  if (typeof module !== 'undefined' && module.exports) { module.exports = { StepHistory, same }; return; }
+  // Read the existing course button rather than recreating course or access logic.
+  function learningCourse(action) {
+    const match = String(action || '').match(/^startGuidedLessonV3\(['"](English|Hindi)['"]\s*,\s*['"]([a-z0-9-]+)['"]\s*,\s*\d+\)/);
+    return match ? {lang:match[1],track:match[2],key:match[1]+':'+match[2]} : null;
+  }
+  if (typeof module !== 'undefined' && module.exports) { module.exports = { StepHistory, same, learningCourse }; return; }
 
   const history = new StepHistory();
   const get = id => document.getElementById(id);
@@ -34,12 +39,22 @@
   let replaying = false, scheduled = false;
   function stage() {
     const app = get('app'), section = window.JP_ACTIVE_ROUTE;
-    if (!app || !['exams', 'practice'].includes(section) || location.pathname === '/owner-portal' ||
+    if (!app || !['exams', 'practice', 'learning'].includes(section) || location.pathname === '/owner-portal' ||
         location.hash !== '#' + section || app.querySelector('#typing')) return null;
     if (section === 'practice' && get('practiceFolder')) {
       return get('pp') && ['English','Hindi'].includes(S.practiceFolder)
         ? { section, kind:'language', key:S.practiceFolder, difficulty:value('pdiff'), minutes:value('pmins') }
         : { section, kind:'root' };
+    }
+    if (section === 'learning') {
+      const folder = get('learningFolder');
+      if (!folder) return null; // Never navigate inside an active guided lesson or kids game.
+      const action = folder.querySelector('.learn-stage-list button[onclick^="startGuidedLessonV3"]')?.getAttribute('onclick');
+      const course = learningCourse(action);
+      if (course) return {section,kind:'course',...course};
+      if (folder.querySelector('button[onclick^="renderLearningCourseV3"]')) return {section,kind:'tracks',key:'Hindi'};
+      if (!folder.children.length || !folder.textContent.trim()) return {section,kind:'root'};
+      return null; // Unknown or gated learning view: keep its existing controls.
     }
     if (section !== 'exams') return null;
     if (get('examSearch') && get('examGrid')) return {
@@ -61,6 +76,10 @@
       history.reset();
       // Practice restores the last language on entry; its parent is still the practice root.
       if (s.section === 'practice' && s.kind === 'language') history.record({section:s.section,kind:'root'});
+      if (s.section === 'learning' && s.kind !== 'root') {
+        history.record({section:s.section,kind:'root'});
+        if (s.kind === 'course' && s.lang === 'Hindi') history.record({section:s.section,kind:'tracks',key:'Hindi'});
+      }
       if (s.section === 'exams' && s.kind !== 'root') {
         history.record({section:s.section,kind:'root'});
         if (s.kind !== 'main' && key('jp_exam_main_folder')) history.record({section:s.section,kind:'main',key:key('jp_exam_main_folder')});
@@ -74,17 +93,17 @@
     const label = button.textContent.trim().replace(/^←\s*/, '');
     const action = button.getAttribute('onclick') || '';
     return /^(Back|Main Folders|All Exam Folders|All Exams)$/.test(label) &&
-      /\b(exams|practice|openPassagePicker|cancelTypingFlow)\s*\(/.test(action);
+      /\b(exams|practice|learning|openLearningFolderV3|openPassagePicker|cancelTypingFlow)\s*\(/.test(action);
   }
   function paint(s) {
     const app = get('app');
     if (!app) return;
     let bar = get('jp-step-navigation');
-    if (!s) { bar?.remove(); return; }
+    if (!s) { bar?.remove(); app.querySelectorAll('.jp-step-duplicate-back').forEach(b=>b.classList.remove('jp-step-duplicate-back')); return; }
     if (!bar) {
       bar = document.createElement('nav');
       bar.id = 'jp-step-navigation';
-      bar.setAttribute('aria-label', 'Exam and practice steps');
+      bar.setAttribute('aria-label', 'Section navigation steps');
       bar.innerHTML = '<button type="button" data-step="-1">← Back</button><button type="button" data-step="1">Forward →</button><span>One step at a time</span>';
       bar.addEventListener('click', e => {
         const button = e.target.closest('button[data-step]');
@@ -93,11 +112,19 @@
     }
     // Keep the controls inside the page, close to the current section heading.
     // Reposition only when necessary (the app observer also sees our own mutations).
+    // In practice/learning subfolders replace the original Back in its toolbar;
+    // do not leave it visible alongside the new back/forward pair.
+    const folder = s.section === 'practice' ? get('practiceFolder') : s.section === 'learning' ? get('learningFolder') : null;
+    const originalBack = folder && s.kind !== 'root' && history.target(-1)
+      ? Array.from(folder.querySelectorAll('.toolbar button[onclick]')).find(legacyBack) : null;
     const anchor = app.querySelector(
       s.kind === 'instructions' ? '.exam-precheck > h1' :
       s.section === 'exams' && s.kind !== 'root' ? '.picker-hero' : '.page-title'
     );
-    if (anchor) {
+    bar.classList.toggle('jp-step-inline',!!originalBack);
+    if (originalBack) {
+      if (originalBack.previousElementSibling !== bar) originalBack.before(bar);
+    } else if (anchor) {
       if (anchor.nextElementSibling !== bar) anchor.after(bar);
     } else if (app.firstElementChild !== bar) {
       app.prepend(bar);
@@ -107,6 +134,7 @@
       if (button.disabled !== disabled) button.disabled = disabled;
     }
     for (const button of app.querySelectorAll('button[onclick]')) {
+      button.classList.toggle('jp-step-duplicate-back',button === originalBack);
       if (legacyBack(button) && !button.classList.contains('jp-step-legacy-back')) {
         button.classList.add('jp-step-legacy-back');
         if (history.target(-1)) button.textContent = '← Back';
@@ -139,6 +167,14 @@
         await window.openPracticeFolder(s.key);
         setValue('pmins',s.minutes,'change');
         setValue('pdiff',s.difficulty,'change');
+      }
+      return;
+    }
+    if (s.section === 'learning') {
+      if (s.kind === 'root') await window.learning();
+      else if (get('learningFolder')) {
+        if (s.kind === 'tracks') await window.openLearningFolderV3('Hindi');
+        else if (s.kind === 'course') await window.renderLearningCourseV3(s.lang,s.track);
       }
       return;
     }

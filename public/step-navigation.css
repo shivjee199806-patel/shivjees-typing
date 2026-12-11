@@ -98,3 +98,14 @@ body[data-theme="dark"] #app #examSearch::placeholder, body[data-theme="dark"] #
   #jp-step-navigation button, #app button.jp-step-legacy-back { transition: none !important; transform: none !important; }
   #jp-step-navigation button::before, #app button.jp-step-legacy-back::before { display: none; }
 }
+
+/* One navigation pair in the current practice/learning toolbar. */
+#app button.jp-step-duplicate-back { display: none !important; }
+#jp-step-navigation.jp-step-inline {
+  width: auto; max-width: 100%; margin: 0; padding: 5px 7px; gap: 8px; flex: 0 1 auto;
+}
+#jp-step-navigation.jp-step-inline span { display: none; }
+#jp-step-navigation.jp-step-inline button { min-height: 42px; padding: 8px 14px; }
+@media(max-width: 480px) {
+  #jp-step-navigation.jp-step-inline { flex: 0 0 auto; max-width: 100%; }
+}

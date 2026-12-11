@@ -2,7 +2,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {spawnSync}=require('node:child_process');
-const {StepHistory}=require('../public/step-navigation.js');
+const {StepHistory,learningCourse}=require('../public/step-navigation.js');
 const root={section:'exams',kind:'root'}, main={section:'exams',kind:'main',key:'UP'}, sub={section:'exams',kind:'sub',key:'Allahabad'}, picker={section:'exams',kind:'picker',key:9};
 test('Back and Forward move exactly one step',()=>{
  const h=new StepHistory();[root,main,sub,picker].forEach(s=>h.record(s));
@@ -36,7 +36,11 @@ test('Browser fixture: exam steps, legacy Back, search retention, practice steps
   function prepareSelectedPassage(k){S.mode='exam';S.passage={id:k};app.innerHTML='<div class="exam-precheck"><h1>Instructions</h1><button onclick="openExamPassages(9)">Start</button><button onclick="openPassagePicker()">← Back</button></div>';}
   function openPassagePicker(){openExamPassages(S.exam.id);}
   function practice(){window.JP_ACTIVE_ROUTE='practice';app.innerHTML='<div class="page-title"><h1>Practice</h1></div><button onclick="openPracticeFolder(\'English\')">English</button><div id="practiceFolder"></div>';}
-  function openPracticeFolder(lang){S.practiceFolder=lang;sessionStorage.setItem('jp_practice_folder',lang);$('practiceFolder').innerHTML='<button onclick="practice()">← Back</button><div id="pp"></div>';}
+  function openPracticeFolder(lang){S.practiceFolder=lang;sessionStorage.setItem('jp_practice_folder',lang);$('practiceFolder').innerHTML='<div class="toolbar"><button onclick="practice()">← Back</button><b>Practice</b></div><div id="pp"></div>';}
+  function learning(){window.JP_ACTIVE_ROUTE='learning';app.innerHTML='<div class="page-title"><h1>Learning</h1></div><button onclick="openLearningFolderV3(\'English\')">English</button><button onclick="openLearningFolderV3(\'Hindi\')">Hindi</button><div id="learningFolder"></div>';}
+  function openLearningFolderV3(lang){if(lang==='English')return renderLearningCourseV3('English','qwerty');$('learningFolder').innerHTML='<div class="toolbar"><button onclick="learning()">← Back</button></div><button onclick="renderLearningCourseV3(\'Hindi\',\'inscript\')">InScript</button>';}
+  function renderLearningCourseV3(lang,track){$('learningFolder').innerHTML='<div class="toolbar"><button onclick="'+(lang==='Hindi'?"openLearningFolderV3('Hindi')":"learning()")+'">← Back</button></div><div class="learn-stage-list"><button onclick="startGuidedLessonV3(\''+lang+'\',\''+track+'\',0)">Start Guided Lesson</button></div>';}
+  function startGuidedLessonV3(){app.innerHTML='<textarea id="guidedTypingV3"></textarea>';}
   location.hash='exams';exams();
   </script><script src="step-navigation.js"></script><script>
   const tick=()=>new Promise(r=>setTimeout(r,40));const check=(c,m)=>{if(!c)throw Error(m)};
@@ -49,8 +53,15 @@ test('Browser fixture: exam steps, legacy Back, search retention, practice steps
     await click('button[onclick^="prepareSelectedPassage"]');check(!!app.querySelector('.exam-precheck'),'instructions');check(document.querySelector('.exam-precheck h1').nextElementSibling.id==='jp-step-navigation','instruction heading placement');
     await click('[data-step="-1"]');check(!!$('pickerSearch'),'picker back');await click('[data-step="1"]');check(!!app.querySelector('.exam-precheck'),'instructions forward');
     app.innerHTML='<textarea id="typing"></textarea>';await tick();check(!$('jp-step-navigation'),'no timing controls');
-    location.hash='practice';practice();await tick();await click('button[onclick^="openPracticeFolder"]');check(!!$('pp'),'practice folder');check(document.querySelector('.page-title').nextElementSibling.id==='jp-step-navigation','practice heading placement');
+    location.hash='practice';practice();await tick();await click('button[onclick^="openPracticeFolder"]');check(!!$('pp'),'practice folder');check($('practiceFolder').querySelector('.toolbar #jp-step-navigation'),'practice inline placement');check(getComputedStyle($('practiceFolder').querySelector('.jp-step-duplicate-back')).display==='none','duplicate practice Back hidden');
     await click('[data-step="-1"]');check(!$('pp'),'practice root');await click('[data-step="1"]');check(!!$('pp'),'practice forward');
+    location.hash='learning';learning();await tick();await click('button[onclick="openLearningFolderV3(\'Hindi\')"]');
+    check($('learningFolder').querySelector('.toolbar #jp-step-navigation'),'learning inline placement');await click('button[onclick^="renderLearningCourseV3"]');
+    check(!!app.querySelector('.learn-stage-list'),'Hindi course');check(getComputedStyle($('learningFolder').querySelector('.jp-step-duplicate-back')).display==='none','duplicate learning Back hidden');
+    await click('[data-step="-1"]');check(!!$('learningFolder').querySelector('button[onclick^="renderLearningCourseV3"]'),'back to Hindi layouts');
+    await click('[data-step="-1"]');check(!$('learningFolder').children.length,'back to languages');await click('[data-step="1"]');await click('[data-step="1"]');check(!!app.querySelector('.learn-stage-list'),'forward to course');
+    await click('button[onclick^="startGuidedLessonV3"]');check(!$('jp-step-navigation'),'no controls during guided drill');
+    location.hash='live';window.JP_ACTIVE_ROUTE='live';app.innerHTML='<div class="live-test-banner">Live</div>';await tick();check(!$('jp-step-navigation'),'live unchanged');
     $('out').textContent='PASS';
   })().catch(e=>$('out').textContent='FAIL: '+e.message);
   </script>`);
@@ -76,4 +87,19 @@ test('Navigation is centered next to the section heading, with a safe fallback',
  assert.match(js,/anchor\.after\(bar\)/);
  assert.match(css,/width: fit-content; max-width: 100%/);
  assert.match(css,/margin: 10px auto 18px/);
+});
+
+test('Learning course identity is extracted from the existing guided lesson controls',()=>{
+ assert.deepEqual(learningCourse("startGuidedLessonV3('English','qwerty',0)"),{lang:'English',track:'qwerty',key:'English:qwerty'});
+ assert.deepEqual(learningCourse("startGuidedLessonV3('Hindi','krutidev010',4)"),{lang:'Hindi',track:'krutidev010',key:'Hindi:krutidev010'});
+ assert.equal(learningCourse('unknown()'),null);
+ const h=new StepHistory(),root={section:'learning',kind:'root'},tracks={section:'learning',kind:'tracks',key:'Hindi'},course={section:'learning',kind:'course',key:'Hindi:inscript'};
+ [root,tracks,course].forEach(s=>h.record(s));assert.ok(h.move(-1,tracks));assert.ok(h.move(-1,root));assert.ok(h.move(1,tracks));assert.ok(h.move(1,course));
+});
+test('Practice and learning show a single pair; live remains excluded',()=>{
+ const js=fs.readFileSync(path.join(__dirname,'../public/step-navigation.js'),'utf8');
+ const css=fs.readFileSync(path.join(__dirname,'../public/step-navigation.css'),'utf8');
+ assert.match(js,/originalBack.before\(bar\)/);
+ assert.match(css,/button.jp-step-duplicate-back \{ display: none !important/);
+ assert.match(js,/!\['exams', 'practice', 'learning'\].includes/);
 });
