@@ -5,5 +5,8 @@
 @media(prefers-reduced-motion:reduce){.jp-learn-shell *{scroll-behavior:auto!important}}
 @media(max-width:780px){.jp-learning-workspace{grid-template-rows:minmax(225px,1fr) auto}.jp-lesson-actions,.jp-matter-card:focus-within .jp-lesson-actions{position:static;visibility:visible;pointer-events:auto;display:flex;gap:6px}.jp-lesson-actions .btn{padding:5px 8px!important;font-size:10px!important}}
 
-/* The whole hand lifts as one shape; its shadow grows slightly during travel. */
-.jp-hand-overlay .jp-hand{filter:drop-shadow(0 calc(1px + var(--jp-hand-lift,0)*.35px) calc(1px + var(--jp-hand-lift,0)*.2px) #71492425)}
+
+/* Keep keyboard legends readable underneath the hands; only the correct finger glows. */
+.jp-hand-overlay .jp-hand-art{opacity:.48}
+.jp-hand-overlay .jp-active-finger{fill-opacity:.62;stroke:#cc8a14;stroke-width:3;stroke-opacity:.76;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.jp-hand-overlay .jp-hand{filter:drop-shadow(0 calc(.7px + var(--jp-hand-lift,0)*.2px) calc(.8px + var(--jp-hand-lift,0)*.15px) #71492417)}

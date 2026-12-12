@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {handTarget,handPose,spritePose}=require('../public/learning-guide.js');
+const {handTarget,handPose,spritePose,fingerMasks}=require('../public/learning-guide.js');
 const fs=require('node:fs'),path=require('node:path');
 const zero={x:0,y:0},target={x:45,y:-68};
 const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
@@ -53,4 +53,16 @@ test('Realistic sprite fits the keyboard and uses stable measured fingertip cont
  }
  const asset=fs.readFileSync(path.join(__dirname,'../public/learning-hand.webp'));
  assert.equal(asset.subarray(0,4).toString(),'RIFF');assert.equal(asset.subarray(8,12).toString(),'WEBP');
+});
+
+test('All five fingers have distinct full-length masks and the keyboard remains visible',()=>{
+ assert.deepEqual(Object.keys(fingerMasks),['little','ring','middle','index','thumb']);
+ assert.equal(new Set(Object.values(fingerMasks)).size,5);
+ for(const shape of Object.values(fingerMasks)){assert.match(shape,/^M /);assert.match(shape,/ Z$/)}
+ const js=fs.readFileSync(path.join(__dirname,'../public/learning-guide.js'),'utf8');
+ const css=fs.readFileSync(path.join(__dirname,'../public/learning-guide.css'),'utf8');
+ assert.match(js,/mask-type:alpha/);
+ assert.match(js,/tip.setAttribute\('d',fingerMasks\[name\]\)/);
+ assert.match(css,/\.jp-hand-art\{opacity:\.48\}/);
+ assert.match(css,/\.jp-active-finger\{fill-opacity:\.62/);
 });

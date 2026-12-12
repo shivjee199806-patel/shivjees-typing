@@ -16,8 +16,16 @@
  function ascii(ch){if(ch===' ')return {code:'Space',shift:false};if(/^[a-z]$/i.test(ch))return {code:'Key'+ch.toUpperCase(),shift:ch!==ch.toLowerCase()};if(/^\d$/.test(ch))return {code:'Digit'+ch,shift:false};const base='`-=[]\\;\',./',shift='~_+{}|:"<>?',codes=['Backquote','Minus','Equal','BracketLeft','BracketRight','Backslash','Semicolon','Quote','Comma','Period','Slash'];let i=base.indexOf(ch);if(i>=0)return {code:codes[i],shift:false};i=shift.indexOf(ch);if(i>=0)return {code:codes[i],shift:true};i='!@#$%^&*()'.indexOf(ch);return i>=0?{code:'Digit'+((i+1)%10),shift:true}:null}
  function nextKey(text,pos,lang,track){const ch=text.slice(pos);if(lang==='Hindi'&&!legacyIds.includes(track)){const map=track==='inscript'?inscript:remington;if(track==='inscript'&&S.learning?.title==='Bottom Row — Left, then Right'&&ch.startsWith('ए'))return {code:'KeyZ',shift:true};const hits=[];for(const [code,pair] of Object.entries(map))pair.forEach((v,i)=>{if(v&&ch.startsWith(v))hits.push({code,shift:!!i,size:v.length})});if(hits.length)return hits.sort((a,b)=>b.size-a.size||Number(a.shift)-Number(b.shift))[0];const digit='०१२३४५६७८९'.indexOf(ch[0]);if(digit>=0)return {code:'Digit'+digit,shift:false}}
  return ascii(ch[0]||'')}
- // The transparent realistic sprite is shared by both hands, mirrored for the right.
- function handSVG(){return `<svg class="jp-hand-overlay" viewBox="0 0 760 340" role="img" aria-label="Realistic hand guide: the highlighted finger reaches the next key"><defs><radialGradient id="jpFingerGlow"><stop stop-color="#ffe58f" stop-opacity=".83"/><stop offset=".64" stop-color="#ffd16b" stop-opacity=".52"/><stop offset="1" stop-color="#ffc34b" stop-opacity="0"/></radialGradient></defs>${['left','right'].map(side=>`<g class="jp-hand ${side}" ${side==='right'?'transform="translate(760 0) scale(-1 1)"':''}><image class="jp-hand-sprite" href="/learning-hand.webp" preserveAspectRatio="none"/><ellipse class="jp-active-tip" fill="url(#jpFingerGlow)" rx="17" ry="14" visibility="hidden"/></g>`).join('')}</svg>`}
+ // The realistic sprite remains translucent; a calibrated mask highlights the entire active finger.
+ // Paths use the source sprite's 715 × 960 coordinate system, not keyboard coordinates.
+ const fingerMasks={
+  little:'M 97 245 C 96 183 132 112 165 94 Q 187 77 205 99 Q 222 118 209 162 L 191 238 Q 184 286 200 325 L 177 353 Q 133 344 111 309 Z',
+  ring:'M 204 320 C 199 240 223 118 260 66 Q 280 45 304 51 Q 333 55 331 90 C 329 161 303 247 300 326 Q 256 358 213 340 Z',
+  middle:'M 305 332 C 308 242 334 111 371 53 Q 396 25 423 38 Q 450 49 447 85 C 446 150 415 240 407 323 Q 365 365 315 348 Z',
+  index:'M 403 335 C 428 243 451 142 486 81 Q 505 52 531 66 Q 556 75 554 111 C 548 193 520 289 501 352 Q 454 392 410 367 Z',
+  thumb:'M 486 465 Q 532 410 588 357 Q 608 338 633 340 Q 658 350 647 383 C 633 435 598 497 555 560 Q 525 596 490 590 Q 463 564 468 525 Z'
+ };
+ function handSVG(){return `<svg class="jp-hand-overlay" viewBox="0 0 760 340" role="img" aria-label="Translucent hand guide with the current finger highlighted"><defs><linearGradient id="jpActiveFingerGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdd6a"/><stop offset=".65" stop-color="#ffc943"/><stop offset="1" stop-color="#efaa25"/></linearGradient></defs>${['left','right'].map(side=>`<g class="jp-hand ${side}" ${side==='right'?'transform="translate(760 0) scale(-1 1)"':''}><svg class="jp-hand-sprite" viewBox="0 0 715 960" preserveAspectRatio="none" overflow="visible"><defs><mask id="jpHandAlpha-${side}" maskUnits="userSpaceOnUse" x="0" y="0" width="715" height="960" style="mask-type:alpha"><image href="/learning-hand.webp" width="715" height="960" preserveAspectRatio="none"/></mask></defs><image class="jp-hand-art" href="/learning-hand.webp" width="715" height="960" preserveAspectRatio="none"/><path class="jp-active-finger" mask="url(#jpHandAlpha-${side})" fill="url(#jpActiveFingerGold)" visibility="hidden"/></svg></g>`).join('')}</svg>`}
  function keyboard(lang,track){const map=lang==='Hindi'?(track==='inscript'?inscript:remington):{};return `<section class="jp-keyboard card" aria-label="Keyboard and hand guide"><div class="jp-keyboard-heading"><div><span class="jp-panel-kicker">FINGER GUIDE</span><div class="jp-layout-name">${lang==='Hindi'?esc(HINDI_LEARNING_TRACKS.find(x=>x.id===track)?.name||track):'English QWERTY'}</div></div><div class="jp-current-key"><span>${lang==='Hindi'?'दबाई गई key':'Pressed'}</span><b id="jpPressedKey">—</b></div></div><div class="jp-key-surface"><div class="jp-keys">${rows.map(row=>`<div class="jp-key-row">${row.map(([label,code,cls])=>`<span class="jp-key ${cls||''}" data-code="${code}" style="--finger-color:${colors[finger(code)[1]]}">${map[code]?esc(map[code][0])+'<small>'+esc(label)+'</small>':esc(label)}</span>`).join('')}</div>`).join('')}</div>${handSVG()}</div><div class="jp-finger-instruction" id="jpFingerInstruction"></div><p class="jp-hand-hint">F / J पर तर्जनी · Space पर अंगूठा</p></section>`}
  // Animate a rigid whole-hand pose: return toward home, lift, travel, settle on the key.
  function handTarget(home,target){return {x:target[0]-home[0],y:target[1]-home[1]}}
@@ -40,7 +48,7 @@
   const e=ease(u),lift=10*Math.sin(Math.PI*u);
   return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-lift,lift};
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={handTarget,handPose,spritePose};return}
+ if(typeof module!=='undefined'&&module.exports){module.exports={handTarget,handPose,spritePose,fingerMasks};return}
  const handMotion=new WeakMap();
  function moveHand(group,right,target,code,repeat=false,snap=false){
   const old=handMotion.get(group),mirror=right?'translate(760 0) scale(-1 1) ':'';
@@ -76,7 +84,7 @@
    if(!group)continue;
    const local=p=>[right?760-p[0]:p[0],p[1]];
    const pose=spritePose(home.map(code=>local(point(code))));
-   const sprite=group.querySelector('.jp-hand-sprite'),tip=group.querySelector('.jp-active-tip');
+   const sprite=group.querySelector('.jp-hand-sprite'),tip=group.querySelector('.jp-active-finger');
    // Keep image dimensions fixed across every key movement; only the group translates.
    for(const name of ['x','y','width','height'])sprite.setAttribute(name,pose[name].toFixed(2));
    const activeCode=wanted.find(code=>finger(code)[0]===side)||'';
@@ -85,7 +93,7 @@
     const name=finger(activeCode)[1],contact=pose.contacts[name],target=local(point(activeCode==='SpaceLeft'?'Space':activeCode));
     if(name==='thumb')target[0]-=25;
     destination=handTarget(contact,target);
-    tip.setAttribute('cx',contact[0]);tip.setAttribute('cy',contact[1]);tip.setAttribute('visibility','visible');tip.setAttribute('data-finger',name);
+    tip.setAttribute('d',fingerMasks[name]);tip.setAttribute('visibility','visible');tip.setAttribute('data-finger',name);
    }else tip.setAttribute('visibility','hidden');
    moveHand(group,right,destination,activeCode,repeat&&!!activeCode,snap);
   }
