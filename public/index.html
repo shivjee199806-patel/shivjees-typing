@@ -3688,14 +3688,17 @@ function keyboardCheckMaterial(language){
  return hindi?{
   lang:'hi',
   passage:[
-   "आज सुबह अनिल और ईशान गाँव के मेले में गए। इधर ओस से भीगी घास पर एक खरगोश बैठा था, उधर चौक में ऊँट के पास ढोल बज रहा था। ऐन उसी समय बारिश शुरू हुई। ऋषि ने छाता खोला और सीता ने फूलों की टोकरी ठेले पर रख दी।",
-   "पुरानी सड़क के किनारे एक बूढ़ा कारीगर लकड़ी का षट्कोण बना रहा था। पास में बच्चे झंडा, थाली और खिलौने वाला धनुष ख़रीद रहे थे। डॉक्टर ने पूछा, “फ़ैज़, तुम्हारे बैग में क़लम और काग़ज़ हैं?” फ़ैज़ ने हँसकर कहा, “हाँ, माँ ने रख दिए हैं!”",
-   "मेले की प्रश्नोत्तरी में बच्चों ने ‘ङ’, ‘ञ’, ‘ण’ और ‘क्’ लिखे। फिर उन्होंने ‘क्षमा’, ‘त्रिकोण’, ‘ज्ञान’, ‘श्रम’, ‘दुःख’ और ‘ब्रह्म’ लिखकर अभ्यास पूरा किया। अंत में सबने टिकट पर छपे अंक पढ़े —0 1 2 3 4 5 6 7 8 9"
+   "आज सुबह ईशान और ऐश्वर्या अपने गाँव के पुस्तकालय पहुँचे। बाहर ऊँट की घंटी बज रही थी और ओस से भीगी घास पर खरगोश दौड़ रहा था। उत्साह से दोनों ने ठंडा पानी पिया। ऋषि ने मेज पर औषधियों, वाङ्मय और पञ्चतंत्र की पुस्तकें सजाईं। एक वृद्ध कारीगर ने षट्कोण और त्रिभुज के चित्र बनाए।",
+   "शिक्षक ने ज्ञान, श्रम और क्षमा का महत्व समझाया। बच्चों ने पूछा, \"दुःख बाँटने से खुशी बढ़ती है?\" फ़ैज़ ने ऑनलाइन फ़ॉर्म भरा और नज़दीक की सड़क पर स्थित कार्यालय से क़ीमती काग़ज़, ख़ुशबूदार फूल और ग़ज़ल की किताब मँगाई। रसीद संख्या (5379), दिनांक 24-08-2026 और समय 11:45 दर्ज था।"
   ].join('\n\n'),
   prompt:'यहाँ टाइप करके कीबोर्ड जाँचें…'
  }:{
   lang:'en',
-  passage:"Ravi opened the typing lab at 09:15. The screen flashed \"THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG\" and asked him to type 'sphinx of black quartz, judge my vow.' Next, he saved lesson_02 in C:\\Typing\\Practice and entered his email, ravi7@example.com. The receipt read: 3 x $4 = $12; discount 5% (code #86). For the final round, he typed [warm-up], {speed}, <accuracy>, and room A|B. Before leaving, he asked, \"Is the score 8+2?\" The teacher replied, \"Yes! Type ~, `, *, ^, and & to finish.\"",
+  passage:[
+   "At 09:15, Maya read the library log: \"JACK QUICKLY MOVED THE BIG BOX OF ZEBRA PRINTS TO A NEW SHELF.\" The clerk judged the request for five dozen books fair and replied, \"We'll help with your quiz!\"",
+   "She saved C:\\Library\\stock_27.txt and sent an e-mail to help@example.com. Order #4836 listed 2 books @ $5: 2 * $5 = $10 (less 5%). She filed [A/B] under {new}; the search A|B found either room. The editor marked `draft` and kept report~ as a backup.",
+   "The maths quiz asked, \"If x=6, is x^2 <50 & >20? Check 7+3 too.\""
+  ].join('\n\n'),
   prompt:'Type here to check the keyboard…'
  };
 }
@@ -7057,7 +7060,7 @@ let ob=window.renderBrotherHelper;if(typeof ob==='function')window.renderBrother
 </script>
 <!-- Learning-only guided typing upgrade: no Exam/Practice behavior is changed. -->
 <link rel="stylesheet" href="/learning-guide.css?v=20260920">
-<script src="/learning-guide.js?v=20260920"></script>
+<script src="/learning-guide.js?v=20261213"></script>
 
 
 
@@ -7246,7 +7249,7 @@ function closeMemorialThanks(){document.getElementById('memorialOverlay')?.class
 <script id="learningV3AndFullEditors">
 /* Problems 1,4,5,6 — complete foldered learner with finger positioning + voice guide. */
 const HINDI_LEARNING_TRACKS=[
- {id:'inscript',name:'Unicode Hindi — InScript',layout:'InScript Unicode',note:'Government/exam focused Unicode keyboard learning'},
+ {id:'inscript',name:'Unicode Hindi — InScript',layout:'InScript Unicode',note:'Unicode InScript keyboard learning (Windows Hindi Traditional)'},
  {id:'remington-gail',name:'Unicode Hindi — Remington / GAIL',layout:'Remington / GAIL Unicode',note:'Unicode Remington/GAIL key mapping and drills'},
  {id:'krutidev010',name:'Kruti Dev 010 — Remington',layout:'Kruti Dev 010',note:'Kruti Dev 010 legacy Remington typing'},
  {id:'krutidev011',name:'Kruti Dev 011 — Remington',layout:'Kruti Dev 011',note:'Kruti Dev 011 legacy Remington typing'},
@@ -7255,8 +7258,8 @@ const HINDI_LEARNING_TRACKS=[
  {id:'krutidev014',name:'Kruti Dev 014 — Remington',layout:'Kruti Dev 014',note:'Kruti Dev 014 legacy Remington typing'},
  {id:'krutidev015',name:'Kruti Dev 015 — Remington',layout:'Kruti Dev 015',note:'Kruti Dev 015 legacy Remington typing'},
  {id:'krutidev016',name:'Kruti Dev 016 — Remington',layout:'Kruti Dev 016',note:'Kruti Dev 016 legacy Remington typing'},
- {id:'devlys',name:'DevLys',layout:'DevLys',note:'DevLys key mapping and practice'},
- {id:'chanakya',name:'Chanakya',layout:'Chanakya',note:'Chanakya layout learning'}
+ {id:'devlys',name:'DevLys',layout:'DevLys 010',note:'DevLys key mapping and practice'},
+ {id:'chanakya',name:'Chanakya',layout:'Chanakya',note:'Physical key drills; exact Chanakya Hindi font mapping pending verification'}
 ];
 function learnerStages(lang,track){
  const hi=lang==='Hindi', lay=track?.name||'English QWERTY';
@@ -7264,18 +7267,18 @@ function learnerStages(lang,track){
  const handDrills=legacy?{
   homeLeft:'asdfg',homeRight:';lkjh',homeMiddle:'gh',topLeft:'qwert',topRight:'poiuy',topMiddle:'ty',bottomLeft:'zxcvb',bottomRight:'/.,mn',bottomMiddle:'bn'
  }:track?.id==='remington-gail'?{
-  homeLeft:'कंकेकिह',homeRight:'यसारी',homeMiddle:'ही',topLeft:'फॅमतज',topRight:'चवपनल',topMiddle:'जल',bottomLeft:'र्गबटठ',bottomRight:'ध्णएडद',bottomMiddle:'ठद'
+  homeLeft:'ं े क ि ह',homeRight:'य स ा र ी',homeMiddle:'ह ी',topLeft:'ु ू म त ज',topRight:'च व प न ल',topMiddle:'ज ल',bottomLeft:'्र ग ब अ इ',bottomRight:'ध् ण् ए उ द',bottomMiddle:'इ द'
  }:{
-  homeLeft:'ओएअइउ',homeRight:'चतकरप',homeMiddle:'उप',topLeft:'औऐआईऊ',topRight:'झधघङभ',topMiddle:'ऊभ',bottomLeft:'एँमनव',bottomRight:'य।षसल',bottomMiddle:'वल'
+  homeLeft:'ओएअइउ',homeRight:'चतकरप',homeMiddle:'उप',topLeft:'औऐआईऊ',topRight:'झधघङभ',topMiddle:'ऊभ',bottomLeft:'ँमनव',bottomRight:'य।षसल',bottomMiddle:'वल'
  };
  const alternateHands=(left,right,middle)=>`${left} ${right} ${middle} ${left} ${right} ${middle} ${left} ${right}`;
  const hp=legacy?[
   'd d f f j j k k l l ; ;','d f j k l ; d f j k l ;','df jk kl fd kj lj','qwer uiop qwer uiop','zxcv nm,. zxcv nm,.',
   `d f g h j k l ; x c v b n m`,`dk fd dh dq dw ds dS dkS dks d`,`Hkkjr ljdkj dk;kZy; vH;FkhZ ijh{kk dEI;wVj izf'k{k.k`,
-  `fnukad 12-09-2026] Øekad 245@26] izfr'kr 85%`,`fu;fer vH;kl ls Vad.k dh xfr vkSj 'kq)rk esa lq/kkj gksrk gSA`,
+  `fnukad 12-09-2026] i= 245@26] izfr'kr 85%`,`fu;fer vH;kl ls Vad.k dh xfr vkSj 'kq)rk esa lq/kkj gksrk gSA`,
   `ljdkjh dk;kZy; esa vkosnu] vfHkys[k] i=kpkj vkSj fMftVy fjdkWMZ dh 'kq) izfof"V vko';d gSA`,
   `vH;FkhZ dks fu/kkZfjr le; esa ewy ikB ds vuqlkj 'kq) Vad.k djrs gq, xfr cuk, j[kuh pkfg,A`,
-  `iz Ø = J {k K dk;kZy; Øekad izf'k{k.k vH;FkhZ`,`ijh{kk ds nkSjku 'kkar jgsa] ewy ikB dks /;ku ls i<+sa vkSj 'kCn Øe lqjf{kr j[ksaA`
+  `iz = J {k K dk;kZy; fnukad izf'k{k.k vH;FkhZ`,`ijh{kk ds nkSjku 'kkar jgsa] ewy ikB dks /;ku ls i<+sa vkSj 'kCn lqjf{kr j[ksaA`
  ]:[
   'क क र र त त स स च च ट ट','क र त स च ट क र त स च ट','कर तर सर रक सत चट','ौ ऐ ा ी ू ब ह ग द ज','ं म न व ल स य श ष ।',
   'क ख ग घ च छ ज झ ट ठ ड ढ त थ द ध न प फ ब भ म य र ल व श स ह','का कि की कु कू के कै को कौ कृ प्र क्र त्र श्र','प्रशासन कार्यालय अभ्यर्थी परीक्षा कंप्यूटर प्रशिक्षण दृष्टि क्षेत्र क्रमांक',
@@ -7345,22 +7348,42 @@ window.savePurchaseV3=async function(id){try{await api('/api/admin/overall-payme
 /* User-requested batch: visible kids games, natural selectable teacher voice, deeper learner, working certificate navigation/application/assessment. */
 (function(){
  const baseStages=learnerStages;
- learnerStages=function(lang,track){const a=baseStages(lang,track);const hi=lang==='Hindi';const extra=hi?[
-  {title:'Space, Enter & Backspace Discipline',level:'Intermediate',instruction:'Space, Enter और Backspace का नियंत्रित उपयोग सीखें; अनावश्यक correction से rhythm न तोड़ें।',text:'सही अंतराल रखें और केवल आवश्यक होने पर सुधार करें।'},
+ learnerStages=function(lang,track){const a=baseStages(lang,track);const hi=lang==='Hindi',legacy=hi&&/^(krutidev|devlys|chanakya)/.test(track?.id||'');const extra=hi?[
+  {title:'Space, Enter & Backspace Discipline',level:'Intermediate',instruction:'Space, Enter और Backspace का नियंत्रित उपयोग सीखें; अनावश्यक correction से rhythm न तोड़ें।',text:'सही अंतराल रखें।\nआवश्यक होने पर सुधार करें।'},
   {title:'No-Look Touch Typing',level:'Advanced',instruction:'Keyboard को देखे बिना home anchors और muscle memory से typing करें।',text:'नियमित अभ्यास से उंगलियाँ सही कुंजी तक स्वयं पहुँचने लगती हैं।'},
   {title:'Alternating Hand Coordination',level:'Advanced',instruction:'बाएँ और दाएँ हाथ के बीच smooth coordination और समान rhythm विकसित करें।',text:'कार्यालय प्रशिक्षण कंप्यूटर परीक्षा अभ्यर्थी प्रशासन'},
   {title:'Accuracy Recovery Drill',level:'Advanced',instruction:'गलती के बाद घबराए बिना अगला सही शब्द पकड़ें और cascading errors से बचें।',text:'सटीकता गति से पहले आती है और अभ्यास से दोनों बेहतर होते हैं।'},
   {title:'Typing Stamina',level:'Advanced',instruction:'लंबे passage में posture, concentration और steady pace बनाए रखें।',text:'लंबे समय तक शुद्ध टंकण के लिए शांत गति और सही उंगली संचालन आवश्यक है।'},
   {title:'Final Exam Simulation',level:'Exam Ready',instruction:'पूरे course की skills को exam-like timed practice में लागू करें।',text:'निर्धारित समय में मूल पाठ के अनुसार शुद्धता, गति और अनुशासन के साथ टंकण पूरा करें।'}
  ]:[
-  {title:'Space, Enter & Backspace Discipline',level:'Intermediate',instruction:'Use Space, Enter and Backspace deliberately without breaking typing rhythm.',text:'Use one clean space between words and correct only when necessary.'},
+  {title:'Space, Enter & Backspace Discipline',level:'Intermediate',instruction:'Use Space, Enter and Backspace deliberately without breaking typing rhythm.',text:'Use one clean space between words.\nCorrect only when necessary.'},
   {title:'No-Look Touch Typing',level:'Advanced',instruction:'Keep your eyes on the source and use home anchors and muscle memory.',text:'Touch typing becomes easier when every finger returns to its home position.'},
   {title:'Alternating Hand Coordination',level:'Advanced',instruction:'Build smooth left-right hand coordination and an even typing rhythm.',text:'practice skill digital record public service typing operator'},
   {title:'Accuracy Recovery Drill',level:'Advanced',instruction:'Recover calmly after an error and avoid turning one mistake into several.',text:'Accuracy comes first and controlled speed follows consistent practice.'},
   {title:'Typing Stamina',level:'Advanced',instruction:'Maintain posture, concentration and steady pace through longer passages.',text:'Long typing sessions require relaxed hands, steady rhythm, focus, and disciplined correction.'},
   {title:'Final Exam Simulation',level:'Exam Ready',instruction:'Apply the complete course in an exam-style timed typing simulation.',text:'Type the given matter exactly, maintain accuracy and pace, and continue calmly until the test ends.'}
- ]; return a.concat(extra.map((x,i)=>({...x,key:`v4-${lang.toLowerCase()}-${track?.id||'qwerty'}-${15+i}`,day:String(15+i).padStart(2,'0'),lang,track:track?.id||'qwerty',layout:track?.layout||'QWERTY'})))};
- window.learning=async function(){if(!S.user){auth('login');return}activeNav('learning');setApp(`<div class="page"><div class="page-title"><div><div class="crumb">Practice / Typing Learning</div><h1>Typing Learning Path</h1><p>Zero knowledge → Basic → Intermediate → Advanced → Exam Ready.</p></div></div><div class="learn-track-grid"><button class="card learn-track" onclick="openLearningFolderV3('English')"><span class="badge">English</span><h2>English Learning</h2><p>QWERTY · hand/finger positioning · 18-stage guided course</p></button><button class="card learn-track" onclick="openLearningFolderV3('Hindi')"><span class="badge">Hindi</span><h2>Hindi Learning</h2><p>5 separate layouts · each with a 18-stage guided course</p></button></div><div class="kids-entry-main"><div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><div style="font-size:38px">🎮🧒</div><h2 style="margin:4px 0">Kids Typing Games · Age 5–12</h2><p style="margin:0">6 voice-guided typing games · English + Hindi · play while learning.</p></div><button class="btn btn-primary" onclick="openKidsTypingGames()">Play & Learn →</button></div></div><div id="learningFolder" style="margin-top:18px"></div></div>`)};
+ ];
+ const legacyMatter=[
+  "lgh varjky j[ksaA\nvko';d gksus ij lq/kkj djsaA",
+  "fu;fer vH;kl ls Vad.k dh xfr vkSj 'kq)rk esa lq/kkj gksrk gSA",
+  "dk;kZy; izf'k{k.k dEI;wVj ijh{kk vH;FkhZ iz'kklu",
+  "'kq)rk igys vkrh gS vkSj vH;kl ls xfr c<+rh gSA",
+  "yacs le; rd lgh Vad.k ds fy, fu;fer vH;kl vko';d gSA",
+  "vH;FkhZ dks fu/kkZfjr le; esa ewy ikB ds vuqlkj 'kq) Vad.k djrs gq, xfr cuk, j[kuh pkfg,A"
+ ];
+ if(legacy)extra.forEach((x,i)=>x.text=legacyMatter[i]);
+ // Chanakya is not Kruti Dev. Until its precise installed encoding can be
+ // verified, offer explicitly labelled physical-key drills, not wrong Hindi text.
+ if(track?.id==='chanakya'){
+  const physical=["asdfg ;lkjh gh","qwert poiuy ty","zxcvb /.,mn bn","12345 09876 56","ASDFG JKL: QWERT","asdf jkl; qwer uiop","1234 5678 90 ! @ # $ %","asdfg qwert zxcvb","qaz wsx edc rfv tgb yhn ujm ik, ol.","asdf jkl; qwer uiop zxcv nm,.","a q z s w x d e c f r v g t b","asdfg ;lkjh qwert poiuy zxcvb /.,mn","asdf jkl;\nqwer uiop","qaz wsx edc rfv tgb yhn ujm","asdf jkl; qwer uiop","a s d f j k l ;","qwert poiuy asdfg ;lkjh zxcvb /.,mn","12345 09876 asdfg ;lkjh qwert poiuy zxcvb /.,mn"];
+  [...a,...extra].forEach((x,i)=>{x.text=physical[i];x.instruction='Chanakya encoding not yet verified; practise the shown physical keys. Hindi word training requires the exact font mapping.';if(i>=4){x.title='Physical key drill '+(i+1);x.level=i<8?'Intermediate':'Advanced';}});
+ }
+ if(track?.id==='inscript'){[...a,...extra].forEach(x=>{x.text=x.text.replace(/245\/26/g,'245 26').replace(/प्रतिशत 85%/g,'85 प्रतिशत');});}
+ if(track?.id==='remington-gail'){
+  [...a,...extra].forEach(x=>{x.text=x.text.replace(/डिजिटल रिकॉर्ड/g,'डिजिटल लेख').replace(/रिकॉर्ड/g,'लेख').replace(/प्रतिशत 85%/g,'85 प्रतिशत');});
+ }
+ return a.concat(extra.map((x,i)=>({...x,key:`v4-${lang.toLowerCase()}-${track?.id||'qwerty'}-${15+i}`,day:String(15+i).padStart(2,'0'),lang,track:track?.id||'qwerty',layout:track?.layout||'QWERTY'})))};
+ window.learning=async function(){if(!S.user){auth('login');return}activeNav('learning');setApp(`<div class="page"><div class="page-title"><div><div class="crumb">Practice / Typing Learning</div><h1>Typing Learning Path</h1><p>Zero knowledge → Basic → Intermediate → Advanced → Exam Ready.</p></div></div><div class="learn-track-grid"><button class="card learn-track" onclick="openLearningFolderV3('English')"><span class="badge">English</span><h2>English Learning</h2><p>QWERTY · hand/finger positioning · 18-stage guided course</p></button><button class="card learn-track" onclick="openLearningFolderV3('Hindi')"><span class="badge">Hindi</span><h2>Hindi Learning</h2><p>11 separate layouts · 18-stage guided courses</p></button></div><div class="kids-entry-main"><div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><div style="font-size:38px">🎮🧒</div><h2 style="margin:4px 0">Kids Typing Games · Age 5–12</h2><p style="margin:0">6 voice-guided typing games · English + Hindi · play while learning.</p></div><button class="btn btn-primary" onclick="openKidsTypingGames()">Play & Learn →</button></div></div><div id="learningFolder" style="margin-top:18px"></div></div>`)};
  const oldRender=renderLearningCourseV3;
  window.renderLearningCourseV3=async function(lang,trackId){
   oldRender(lang,trackId);
