@@ -1,4 +1,4 @@
-/* Guided Learning: strict inline input and moving finger guides. */
+/* Guided Learning: strict inline input and natural hand movement. */
 (()=>{
  const rows=[
   [['`','Backquote'],['1','Digit1'],['2','Digit2'],['3','Digit3'],['4','Digit4'],['5','Digit5'],['6','Digit6'],['7','Digit7'],['8','Digit8'],['9','Digit9'],['0','Digit0'],['-','Minus'],['=','Equal'],['Backspace','Backspace','w2']],
@@ -16,45 +16,78 @@
  function ascii(ch){if(ch===' ')return {code:'Space',shift:false};if(/^[a-z]$/i.test(ch))return {code:'Key'+ch.toUpperCase(),shift:ch!==ch.toLowerCase()};if(/^\d$/.test(ch))return {code:'Digit'+ch,shift:false};const base='`-=[]\\;\',./',shift='~_+{}|:"<>?',codes=['Backquote','Minus','Equal','BracketLeft','BracketRight','Backslash','Semicolon','Quote','Comma','Period','Slash'];let i=base.indexOf(ch);if(i>=0)return {code:codes[i],shift:false};i=shift.indexOf(ch);if(i>=0)return {code:codes[i],shift:true};i='!@#$%^&*()'.indexOf(ch);return i>=0?{code:'Digit'+((i+1)%10),shift:true}:null}
  function nextKey(text,pos,lang,track){const ch=text.slice(pos);if(lang==='Hindi'&&!legacyIds.includes(track)){const map=track==='inscript'?inscript:remington;if(track==='inscript'&&S.learning?.title==='Bottom Row — Left, then Right'&&ch.startsWith('ए'))return {code:'KeyZ',shift:true};const hits=[];for(const [code,pair] of Object.entries(map))pair.forEach((v,i)=>{if(v&&ch.startsWith(v))hits.push({code,shift:!!i,size:v.length})});if(hits.length)return hits.sort((a,b)=>b.size-a.size||Number(a.shift)-Number(b.shift))[0];const digit='०१२३४५६७८९'.indexOf(ch[0]);if(digit>=0)return {code:'Digit'+digit,shift:false}}
  return ascii(ch[0]||'')}
- function handSVG(){return `<svg class="jp-hand-overlay" viewBox="0 0 760 340" role="img" aria-label="Hand guide: the highlighted finger reaches the next key"><defs><linearGradient id="jpSkin" x1="0" y1="0" x2="1" y2=".65"><stop stop-color="#c99373"/><stop offset=".22" stop-color="#efc4a6"/><stop offset=".55" stop-color="#f7d5b9"/><stop offset=".82" stop-color="#edbfa0"/><stop offset="1" stop-color="#ce9675"/></linearGradient><linearGradient id="jpActiveSkin" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#e9a43a"/><stop offset=".5" stop-color="#ffe0a0"/><stop offset="1" stop-color="#efb650"/></linearGradient><linearGradient id="jpFingerLight"><stop stop-color="#fff7e9" stop-opacity="0"/><stop offset=".48" stop-color="#fff7e9" stop-opacity=".5"/><stop offset="1" stop-color="#fff7e9" stop-opacity="0"/></linearGradient><radialGradient id="jpHandLight" cx=".45" cy=".3" r=".7"><stop stop-color="#ffead3" stop-opacity=".65"/><stop offset="1" stop-color="#edc0a0" stop-opacity="0"/></radialGradient><linearGradient id="jpNailFill" x2=".3" y2="1"><stop stop-color="#fff0e5"/><stop offset="1" stop-color="#edc8b5"/></linearGradient></defs>${['left','right'].map(side=>`<g class="jp-hand ${side}" ${side==='right'?'transform="translate(760 0) scale(-1 1)"':''}><defs><clipPath id="jpHandClip-${side}"><path/></clipPath></defs><path class="jp-hand-outline" style="stroke:#ad7e65;stroke-width:1.25"/><g clip-path="url(#jpHandClip-${side})"><g class="jp-hand-shading"></g><g class="jp-active-fingers"></g><g class="jp-finger-details"></g></g><path class="jp-palm-line" style="stroke:#ac765b;opacity:.25;stroke-width:1"/><g class="jp-nails"></g><path class="jp-hand-cuff" style="fill:#344a63;stroke:#24394e;stroke-width:1"/><path class="jp-cuff-seam" fill="none" stroke="#6c8298" stroke-width="1.2" opacity=".65"/></g>`).join('')}</svg>`}
+ // The transparent realistic sprite is shared by both hands, mirrored for the right.
+ function handSVG(){return `<svg class="jp-hand-overlay" viewBox="0 0 760 340" role="img" aria-label="Realistic hand guide: the highlighted finger reaches the next key"><defs><radialGradient id="jpFingerGlow"><stop stop-color="#ffe58f" stop-opacity=".83"/><stop offset=".64" stop-color="#ffd16b" stop-opacity=".52"/><stop offset="1" stop-color="#ffc34b" stop-opacity="0"/></radialGradient></defs>${['left','right'].map(side=>`<g class="jp-hand ${side}" ${side==='right'?'transform="translate(760 0) scale(-1 1)"':''}><image class="jp-hand-sprite" href="/learning-hand.webp" preserveAspectRatio="none"/><ellipse class="jp-active-tip" fill="url(#jpFingerGlow)" rx="17" ry="14" visibility="hidden"/></g>`).join('')}</svg>`}
  function keyboard(lang,track){const map=lang==='Hindi'?(track==='inscript'?inscript:remington):{};return `<section class="jp-keyboard card" aria-label="Keyboard and hand guide"><div class="jp-keyboard-heading"><div><span class="jp-panel-kicker">FINGER GUIDE</span><div class="jp-layout-name">${lang==='Hindi'?esc(HINDI_LEARNING_TRACKS.find(x=>x.id===track)?.name||track):'English QWERTY'}</div></div><div class="jp-current-key"><span>${lang==='Hindi'?'दबाई गई key':'Pressed'}</span><b id="jpPressedKey">—</b></div></div><div class="jp-key-surface"><div class="jp-keys">${rows.map(row=>`<div class="jp-key-row">${row.map(([label,code,cls])=>`<span class="jp-key ${cls||''}" data-code="${code}" style="--finger-color:${colors[finger(code)[1]]}">${map[code]?esc(map[code][0])+'<small>'+esc(label)+'</small>':esc(label)}</span>`).join('')}</div>`).join('')}</div>${handSVG()}</div><div class="jp-finger-instruction" id="jpFingerInstruction"></div><p class="jp-hand-hint">F / J पर तर्जनी · Space पर अंगूठा</p></section>`}
- function positionHands(wanted){
+ // Animate a rigid whole-hand pose: return toward home, lift, travel, settle on the key.
+ function handTarget(home,target){return {x:target[0]-home[0],y:target[1]-home[1]}}
+ // Measured contacts on the neutral left-hand sprite (normalized coordinates).
+ const handLandmarks={little:[.252,.109],ring:[.407,.066],middle:[.562,.050],index:[.720,.083],thumb:[.875,.378]};
+ function spritePose(home){
+  const marks=['little','ring','middle','index'].map(name=>handLandmarks[name]);
+  const avg=a=>a.reduce((sum,n)=>sum+n,0)/a.length;
+  const width=(home[3][0]-home[0][0])/(marks[3][0]-marks[0][0]);
+  const meanY=avg(home.map(p=>p[1])),markY=avg(marks.map(p=>p[1]));
+  const height=Math.max(140,Math.min(230,(337-meanY)/(1-markY)));
+  const x=avg(home.map(p=>p[0]))-avg(marks.map(p=>p[0]))*width,y=meanY-markY*height;
+  const contacts=Object.fromEntries(Object.entries(handLandmarks).map(([name,m])=>[name,[x+m[0]*width,y+m[1]*height]]));
+  return {x,y,width,height,contacts};
+ }
+ function handPose(from,to,progress,returnHome=false){
+  const t=Math.max(0,Math.min(1,progress)),ease=v=>v*v*(3-2*v);
+  let a=from,b=to,u=t;
+  if(returnHome){if(t<.3){b={x:0,y:0};u=t/.3}else{a={x:0,y:0};u=(t-.3)/.7}}
+  const e=ease(u),lift=10*Math.sin(Math.PI*u);
+  return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-lift,lift};
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={handTarget,handPose,spritePose};return}
+ const handMotion=new WeakMap();
+ function moveHand(group,right,target,code,repeat=false,snap=false){
+  const old=handMotion.get(group),mirror=right?'translate(760 0) scale(-1 1) ':'';
+  const render=pose=>{
+   group.setAttribute('transform',mirror+'translate('+pose.x.toFixed(2)+' '+pose.y.toFixed(2)+')');
+   group.style.setProperty('--jp-hand-lift',String(pose.lift||0));
+  };
+  const same=old&&old.code===code&&Math.abs(old.target.x-target.x)<.05&&Math.abs(old.target.y-target.y)<.05;
+  if(same&&!repeat&&!snap)return;
+  if(old?.frame)cancelAnimationFrame(old.frame);
+  const state={code,target,pose:old?.pose||{x:0,y:0,lift:0},frame:0};
+  handMotion.set(group,state);
+  if(snap||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||(!code&&!old?.code)){
+   state.pose={...target,lift:0};render(state.pose);return;
+  }
+  const from=state.pose,returnHome=!!old?.code&&!!code&&old.code!==code;
+  const duration=returnHome?180:code?(same?110:150):125;
+  let start;
+  const frame=now=>{
+   if(!group.isConnected||handMotion.get(group)!==state)return;
+   if(start===undefined)start=now;
+   const t=Math.min(1,(now-start)/duration);
+   state.pose=handPose(from,target,t,returnHome);render(state.pose);
+   if(t<1)state.frame=requestAnimationFrame(frame);else state.frame=0;
+  };
+  state.frame=requestAnimationFrame(frame);
+ }
+ function positionHands(wanted,repeat=false,snap=false){
   const root=document.querySelector('.jp-key-surface');if(!root)return;const bounds=root.getBoundingClientRect();if(!bounds.width)return;const scale=760/bounds.width;
   const point=code=>{const r=root.querySelector(`[data-code="${code}"]`)?.getBoundingClientRect();return r?[(r.left+r.width/2-bounds.left)*scale,(r.top+r.height*.8-bounds.top)*scale]:[200,140]};
   for(const side of ['left','right']){
-   const right=side==='right',group=root.querySelector('.jp-hand.'+side),names=['little','ring','middle','index'],home=right?['Semicolon','KeyL','KeyK','KeyJ']:['KeyA','KeyS','KeyD','KeyF'];
-   const tips=home.map((code,i)=>{const p=point(code);return [right?760-p[0]:p[0],p[1]+[12,4,0,6][i]]});
-   const centre=tips.reduce((sum,p)=>sum+p[0],0)/4,offset=centre-202,active={};
-   const bases=[151,185,220,254].map(x=>x+offset),baseY=[230,225,224,226],widths=[11,13,14,13];
-   names.forEach((name,i)=>{const code=wanted.find(k=>{const f=finger(k);return f[0]===side&&f[1]===name});if(code){const p=point(code);tips[i]=[right?760-p[0]:p[0],p[1]+4];active[name]=true}});
-   // Rounded fingertips, tapered shafts and low webbing form one continuous hand.
-   let d=`M ${167+offset} 321 C ${166+offset} 302 ${143+offset} 276 ${141+offset} 255 L ${bases[0]-12} ${baseY[0]}`;
-   const regions=[],details=[],nails=[];
-   names.forEach((name,i)=>{
-    const [x,y]=tips[i],b=bases[i],by=baseY[i],w=widths[i],dx=x-b,dy=y-by,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
-    const outer=`C ${b-w-3} ${by-23} ${x-w-2} ${y+34} ${x-w} ${y+8} C ${x-w} ${y-1} ${x-w*.58} ${y-7} ${x} ${y-7} C ${x+w*.6} ${y-7} ${x+w} ${y-1} ${x+w} ${y+8} C ${x+w+2} ${y+35} ${b+w-2} ${by-22} ${b+w} ${by}`;
-    d+=' '+outer;
-    if(i<3)d+=` Q ${(b+bases[i+1])/2} ${Math.max(by,baseY[i+1])+11} ${bases[i+1]-widths[i+1]} ${baseY[i+1]}`;
-    const fingerShape=`M ${b-w} ${by+5} L ${b-w} ${by} ${outer} Q ${b} ${by+17} ${b-w} ${by+5} Z`;
-    if(active[name])regions.push(`<path class="jp-finger-path active" data-hand="${side}" data-finger="${name}" d="${fingerShape}"/>`);
-    details.push(`<path d="M ${b-3} ${by-5} C ${b-6} ${by-30} ${x-5} ${y+33} ${x-5} ${y+15}" fill="none" stroke="#fff1dd" stroke-width="5" opacity=".24" stroke-linecap="round"/>`);
-    // Short knuckle folds follow the finger axis, not the palm.
-    for(const t of [.38,.69]){const kx=b+dx*t,ky=by+dy*t,r=w*.5;details.push(`<path d="M ${kx+uy*r} ${ky-ux*r} Q ${kx+ux*2} ${ky+uy*2} ${kx-uy*r} ${ky+ux*r}" fill="none" stroke="#ab7459" stroke-width=".8" opacity=".25" stroke-linecap="round"/>`)}
-    const angle=Math.atan2(dx,-dy)*180/Math.PI;
-    nails.push(`<g transform="translate(${x} ${y+5}) rotate(${angle*.55})"><path class="jp-nail" style="fill:url(#jpNailFill);stroke:#c7977f;stroke-width:.65;opacity:.95" d="M ${-w*.6} 7 L ${-w*.58} 0 Q ${-w*.5} -5 0 -5 Q ${w*.5} -5 ${w*.58} 0 L ${w*.6} 7 Q 0 11 ${-w*.6} 7 Z"/><path d="M ${-w*.44} -1 Q 0 -5 ${w*.44} -1" fill="none" stroke="#fff8ef" stroke-width="1.5" opacity=".8"/></g>`);
-   });
-   let thumb=[304+offset,228];if((wanted.includes('Space')&&right)||(wanted.includes('SpaceLeft')&&!right)){const p=point('Space');thumb=[right?760-p[0]+25:p[0]-25,p[1]+7];active.thumb=true}
-   const [tx,ty]=thumb;
-   const thumbEdge=`C ${274+offset} 253 ${tx-23} ${ty+11} ${tx-9} ${ty} C ${tx+2} ${ty-9} ${tx+15} ${ty-2} ${tx+15} ${ty+8} C ${tx+16} ${ty+22} ${tx-5} ${ty+34} ${tx-20} ${ty+43} C ${269+offset} 284 ${251+offset} 305 ${249+offset} 321`;
-   d+=` C ${270+offset} 239 ${267+offset} 249 ${269+offset} 254 ${thumbEdge} Q ${208+offset} 328 ${167+offset} 321 Z`;
-   group.querySelector('.jp-hand-outline').setAttribute('d',d);group.querySelector('clipPath path').setAttribute('d',d);
-   group.querySelector('.jp-hand-shading').innerHTML=`<ellipse cx="${207+offset}" cy="260" rx="65" ry="61" fill="url(#jpHandLight)"/><path d="M ${155+offset} 242 Q ${153+offset} 283 ${178+offset} 312" fill="none" stroke="#a96649" stroke-width="10" opacity=".07"/><path d="M ${244+offset} 295 Q ${251+offset} 271 ${tx-3} ${ty+15}" fill="none" stroke="#aa7354" stroke-width="13" opacity=".08"/>`;
-   if(active.thumb)regions.push(`<path class="jp-finger-path active" data-hand="${side}" data-finger="thumb" d="M ${247+offset} 292 Q ${244+offset} 270 ${269+offset} 254 ${thumbEdge} Q ${247+offset} 318 ${247+offset} 292 Z"/>`);
-   group.querySelector('.jp-active-fingers').innerHTML=regions.join('');group.querySelector('.jp-finger-details').innerHTML=details.join('');
-   group.querySelector('.jp-palm-line').setAttribute('d',`M ${176+offset} 286 Q ${175+offset} 267 ${168+offset} 251 M ${196+offset} 297 Q ${195+offset} 267 ${189+offset} 243 M ${219+offset} 297 Q ${220+offset} 267 ${224+offset} 244 M ${249+offset} 288 Q ${243+offset} 268 ${259+offset} 256`);
-   group.querySelector('.jp-nails').innerHTML=nails.join('')+`<path class="jp-nail" style="fill:url(#jpNailFill);stroke:#c7977f;opacity:.95" transform="translate(${tx+2} ${ty+8}) rotate(48)" d="M -7 5 L -7 -2 Q -6 -7 0 -7 Q 6 -7 7 -2 L 7 5 Q 0 9 -7 5 Z"/>`;
-   group.querySelector('.jp-hand-cuff').setAttribute('d',`M ${164+offset} 314 Q ${207+offset} 322 ${252+offset} 314 L ${256+offset} 337 Q ${208+offset} 341 ${162+offset} 337 Z`);
-   group.querySelector('.jp-cuff-seam').setAttribute('d',`M ${165+offset} 321 Q ${208+offset} 328 ${251+offset} 321`);
+   const right=side==='right',group=root.querySelector('.jp-hand.'+side),home=right?['Semicolon','KeyL','KeyK','KeyJ']:['KeyA','KeyS','KeyD','KeyF'];
+   if(!group)continue;
+   const local=p=>[right?760-p[0]:p[0],p[1]];
+   const pose=spritePose(home.map(code=>local(point(code))));
+   const sprite=group.querySelector('.jp-hand-sprite'),tip=group.querySelector('.jp-active-tip');
+   // Keep image dimensions fixed across every key movement; only the group translates.
+   for(const name of ['x','y','width','height'])sprite.setAttribute(name,pose[name].toFixed(2));
+   const activeCode=wanted.find(code=>finger(code)[0]===side)||'';
+   let destination={x:0,y:0};
+   if(activeCode){
+    const name=finger(activeCode)[1],contact=pose.contacts[name],target=local(point(activeCode==='SpaceLeft'?'Space':activeCode));
+    if(name==='thumb')target[0]-=25;
+    destination=handTarget(contact,target);
+    tip.setAttribute('cx',contact[0]);tip.setAttribute('cy',contact[1]);tip.setAttribute('visibility','visible');tip.setAttribute('data-finger',name);
+   }else tip.setAttribute('visibility','hidden');
+   moveHand(group,right,destination,activeCode,repeat&&!!activeCode,snap);
   }
  }
  const expand=(text,minutes)=>{const clean=String(text||'').trim();if(!clean)return '';const need=minutes*175,words=clean.split(/\s+/),out=[];while(out.length<need)out.push(...words);return out.slice(0,need).join(' ')};
@@ -68,19 +101,19 @@
   const ta=document.getElementById('guidedTypingV3'),pass=document.getElementById('jpLearningPassage'),clock=document.getElementById('jpLearnClock');let wrong=false,composing=false,ended=false,timer,segments=[],lastGuide='',wanted=[];
   if(lang==='Hindi'&&legacyIds.includes(trackId))pass.style.fontFamily=`"${track.layout}","Kruti Dev 010",sans-serif`;
   const focus=()=>{if(ended)return;ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)};
-  function guide(announce=false){const pos=lesson.accepted.length,key=nextKey(lesson.text,pos,lang,trackId);wanted=[];document.querySelectorAll('.jp-key.active,.jp-key.shift-needed').forEach(e=>e.classList.remove('active','shift-needed'));const label=lesson.text[pos]===' '?'Space':Array.from(lesson.text.slice(pos))[0]||'';let text='अभ्यास पूरा हुआ / Completed';if(label){if(key){const before=Array.from(lesson.text.slice(0,pos));const previous=before.length?nextKey(before[before.length-1],0,lang,trackId):null;const spaceOnLeft=key.code==='Space'&&previous&&finger(previous.code)[0]==='left';wanted.push(spaceOnLeft?'SpaceLeft':key.code);document.querySelector(`.jp-key[data-code="${key.code}"]`)?.classList.add('active');const [h,f]=spaceOnLeft?['left','thumb']:finger(key.code);text=lang==='Hindi'?`${label} — ${h==='left'?'बाएँ':'दाएँ'} हाथ की ${fingerNames[f][0]}`:`${label} — ${h} ${fingerNames[f][1]}`;if(key.shift){const shift=h==='left'?'ShiftRight':'ShiftLeft';wanted.push(shift);document.querySelector(`.jp-key[data-code="${shift}"]`)?.classList.add('shift-needed');text+=' + '+(h==='left'?'Right':'Left')+' Shift'}}else{text=`${label} — अपने चुने हुए Hindi keyboard से टाइप करें`}}document.getElementById('jpFingerInstruction').textContent=text;positionHands(wanted);if(announce&&text!==lastGuide)speak(text,lang);lastGuide=text}
-  function render(){const pos=lesson.accepted.length;pass.innerHTML=segments.map(({segment,index:i})=>`<span class="${i+segment.length<=pos?'done':i<=pos&&pos<i+segment.length?(wrong?'current wrong':'current'):''}">${esc(segment)}</span>`).join('');const cur=pass.querySelector('.current');if(cur){const r=cur.getBoundingClientRect(),b=pass.getBoundingClientRect();if(r.bottom>b.bottom-18)pass.scrollTop+=r.bottom-b.bottom+35;else if(r.top<b.top+10)pass.scrollTop-=b.top-r.top+20}document.getElementById('guidedStatsV3').textContent=`${Math.round(pos/lesson.text.length*100)||0}% complete · ${lesson.errors} errors`;guide(false)}
+  function guide(announce=false,repeat=false){const pos=lesson.accepted.length,key=nextKey(lesson.text,pos,lang,trackId);wanted=[];document.querySelectorAll('.jp-key.active,.jp-key.shift-needed').forEach(e=>e.classList.remove('active','shift-needed'));const label=lesson.text[pos]===' '?'Space':Array.from(lesson.text.slice(pos))[0]||'';let text='अभ्यास पूरा हुआ / Completed';if(label){if(key){const before=Array.from(lesson.text.slice(0,pos));const previous=before.length?nextKey(before[before.length-1],0,lang,trackId):null;const spaceOnLeft=key.code==='Space'&&previous&&finger(previous.code)[0]==='left';wanted.push(spaceOnLeft?'SpaceLeft':key.code);document.querySelector(`.jp-key[data-code="${key.code}"]`)?.classList.add('active');const [h,f]=spaceOnLeft?['left','thumb']:finger(key.code);text=lang==='Hindi'?`${label} — ${h==='left'?'बाएँ':'दाएँ'} हाथ की ${fingerNames[f][0]}`:`${label} — ${h} ${fingerNames[f][1]}`;if(key.shift){const shift=h==='left'?'ShiftRight':'ShiftLeft';wanted.push(shift);document.querySelector(`.jp-key[data-code="${shift}"]`)?.classList.add('shift-needed');text+=' + '+(h==='left'?'Right':'Left')+' Shift'}}else{text=`${label} — अपने चुने हुए Hindi keyboard से टाइप करें`}}document.getElementById('jpFingerInstruction').textContent=text;positionHands(wanted,repeat);if(announce&&text!==lastGuide)speak(text,lang);lastGuide=text}
+  function render(repeat=false){const pos=lesson.accepted.length;pass.innerHTML=segments.map(({segment,index:i})=>`<span class="${i+segment.length<=pos?'done':i<=pos&&pos<i+segment.length?(wrong?'current wrong':'current'):''}">${esc(segment)}</span>`).join('');const cur=pass.querySelector('.current');if(cur){const r=cur.getBoundingClientRect(),b=pass.getBoundingClientRect();if(r.bottom>b.bottom-18)pass.scrollTop+=r.bottom-b.bottom+35;else if(r.top<b.top+10)pass.scrollTop-=b.top-r.top+20}document.getElementById('guidedStatsV3').textContent=`${Math.round(pos/lesson.text.length*100)||0}% complete · ${lesson.errors} errors`;guide(false,repeat)}
   function startClock(){if(lesson.start||ended)return;lesson.start=Date.now();timer=setInterval(()=>{if(!document.body.contains(ta)){dispose();return}const left=Math.max(0,lesson.minutes*60-Math.floor((Date.now()-lesson.start)/1000));clock.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')} remaining`;if(!left){ended=true;ta.disabled=true;clearInterval(timer);clock.textContent='समय पूरा / Time completed'}},250)}
   function reject(){startClock();lesson.errors++;lesson.attempts++;wrong=true;ta.value=lesson.accepted;focus();render()}
-  function commit(value){if(ended)return;const expected=lesson.text,old=lesson.accepted;value=String(value).normalize('NFC');if(value===old){ta.value=old;focus();return}startClock();if(value.length<=old.length||!value.startsWith(old)||!expected.startsWith(value)){reject();return}lesson.attempts+=value.length-old.length;lesson.accepted=value;ta.value=value;wrong=false;render();guide(true);focus();if(value===expected){ended=true;ta.disabled=true;clearInterval(timer);clock.textContent='पूरा matter सही / Matter completed'}}
+  function commit(value){if(ended)return;const expected=lesson.text,old=lesson.accepted;value=String(value).normalize('NFC');if(value===old){ta.value=old;focus();return}startClock();if(value.length<=old.length||!value.startsWith(old)||!expected.startsWith(value)){reject();return}lesson.attempts+=value.length-old.length;lesson.accepted=value;ta.value=value;wrong=false;render(true);guide(true);focus();if(value===expected){ended=true;ta.disabled=true;clearInterval(timer);clock.textContent='पूरा matter सही / Matter completed'}}
   ta.addEventListener('keydown',e=>{if(e.key==='Tab')return;if(e.key==='Backspace'||e.key==='Delete'||e.key.startsWith('Arrow')||['Home','End','PageUp','PageDown'].includes(e.key)){e.preventDefault();return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'){e.preventDefault();reject();return}if(!['Shift','CapsLock','Control','Alt','Meta','Process','Unidentified'].includes(e.key)){document.getElementById('jpPressedKey').textContent=e.key===' '?'Space':e.key}if(!composing)ta.setSelectionRange(ta.value.length,ta.value.length)});
   ta.addEventListener('beforeinput',e=>{if(ended){e.preventDefault();return}if(e.isComposing||composing||e.inputType==='insertCompositionText'||e.inputType==='insertFromComposition')return;if(e.inputType.startsWith('delete')||e.inputType.startsWith('history')){e.preventDefault();return}if(e.inputType==='insertText'&&e.data){e.preventDefault();document.getElementById('jpPressedKey').textContent=e.data===' '?'Space':e.data;commit(lesson.accepted+e.data)}else if(e.inputType!=='insertText'){e.preventDefault();reject()}});
   ta.addEventListener('compositionstart',()=>{composing=true});ta.addEventListener('compositionend',()=>{composing=false;commit(ta.value)});ta.addEventListener('input',e=>{if(!composing&&!e.isComposing)commit(ta.value)});
   ['paste','drop','cut'].forEach(name=>ta.addEventListener(name,e=>e.preventDefault()));document.getElementById('jpInlineTyping').addEventListener('click',focus);
   function reset(){clearInterval(timer);lesson.minutes=Number(document.getElementById('jpLearnMinutes').value)||3;lesson.text=expand(base.text,lesson.minutes).normalize('NFC');lesson.accepted='';lesson.errors=lesson.attempts=lesson.start=0;wrong=composing=ended=false;lastGuide='';ta.value='';ta.disabled=false;segments=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(lang==='Hindi'?'hi':'en',{granularity:'grapheme'}).segment(lesson.text)]:Array.from(lesson.text).map((segment,index)=>({segment,index}));clock.textContent=`${String(lesson.minutes).padStart(2,'0')}:00`;clock.title='पहली key से समय शुरू होगा';pass.scrollTop=0;render();focus()}
   document.getElementById('jpRestartLearning').onclick=reset;document.getElementById('jpLearnMinutes').onchange=reset;const shell=document.querySelector('.jp-learn-shell'),workspace=document.querySelector('.jp-learning-workspace');
-  const fit=()=>{const viewport=window.visualViewport?.height||innerHeight,top=workspace.getBoundingClientRect().top;workspace.style.setProperty('--jp-work-height',Math.max(340,Math.min(640,viewport-Math.max(0,top)-16))+'px');positionHands(wanted)};
-  const resize=new ResizeObserver(()=>positionHands(wanted));resize.observe(document.querySelector('.jp-key-surface'));window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);dispose=()=>{clearInterval(timer);resize.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.speechSynthesis?.cancel()};reset();fit();requestAnimationFrame(fit);
+  const fit=()=>{const viewport=window.visualViewport?.height||innerHeight,top=workspace.getBoundingClientRect().top;workspace.style.setProperty('--jp-work-height',Math.max(340,Math.min(640,viewport-Math.max(0,top)-16))+'px');positionHands(wanted,false,true)};
+  const resize=new ResizeObserver(()=>positionHands(wanted,false,true));resize.observe(document.querySelector('.jp-key-surface'));window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);dispose=()=>{clearInterval(timer);resize.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.speechSynthesis?.cancel()};reset();fit();requestAnimationFrame(fit);
  };
  window.jpLearningUpgradeStart=window.startGuidedLessonV3;
  // The existing completion function is defined later in index.html; install after it.
