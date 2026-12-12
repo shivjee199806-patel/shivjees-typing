@@ -111,3 +111,9 @@ test('Live list hides repeated schedule copy, but not countdown or live timer co
  assert.doesNotMatch(css,/#liveRoomClock|#liveRoomKeyboard|\.live-countdown|\.live-table/);
  assert.doesNotMatch(js,/One step at a time/);
 });
+test('Only the two Practice language choice cards get wide equal columns',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../public/step-navigation.css'),'utf8');
+ assert.match(css,/#app \.page > \.jp-practice-choice-grid\s*\{\s*display: grid !important;\s*grid-template-columns: repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/#app \.page > \.jp-practice-choice-grid > button\.exam-card\s*\{\s*width: 100% !important/);
+ assert.match(css,/@media \(max-width: 520px\) \{\s*#app \.page > \.jp-practice-choice-grid \{ grid-template-columns: minmax\(0,1fr\)/);
+});

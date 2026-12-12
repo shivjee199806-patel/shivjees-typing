@@ -112,3 +112,21 @@ body[data-theme="dark"] #app #examSearch::placeholder, body[data-theme="dark"] #
 #app .live-test-banner:has(> button[onclick="location.hash='#live-history'"]) + .live-schedule-note {
   display: none !important;
 }
+
+/* Practice language choices: match Learning's wide, equal-width landing cards. */
+#app .page > .jp-practice-choice-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  width: 100%;
+  gap: 16px;
+}
+#app .page > .jp-practice-choice-grid > button.exam-card {
+  width: 100% !important;
+  min-width: 0;
+  min-height: 150px;
+  padding: 20px;
+}
+@media (max-width: 520px) {
+  #app .page > .jp-practice-choice-grid { grid-template-columns: minmax(0,1fr) !important; }
+  #app .page > .jp-practice-choice-grid > button.exam-card { min-height: 125px; }
+}
