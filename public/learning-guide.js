@@ -119,12 +119,14 @@
  }
  function expandLesson(base,minutes){
   const clean=String(base.text||'').trim();if(!clean)return '';
-  if(base.level==='Basic')return Array(Math.max(1,Math.floor(minutes/3))).fill(clean).join(' ');
-  const rate=base.level==='Intermediate'?10:base.level==='Advanced'?18:25;
-  const target=minutes*rate,out=[];let n=0;
-  const count=clean.split(/\s+/).length;
-  while(n<target){out.push(clean);n+=count}
-  return out.join(base.title.startsWith('Space, Enter')?'\n':' ');
+  // Count characters, not words: a row drill may contain long key groups
+  // or single letters, so a repeat-per-duration/word limit can be too short.
+  // Keep whole drill cycles, preserving the hand order and key combinations.
+  const rate=base.level==='Basic'?150:base.level==='Intermediate'?180:base.level==='Advanced'?225:250;
+  const target=Math.max(1,Number(minutes)||3)*rate;
+  const separator=base.title.startsWith('Space, Enter')?'\n':' ';
+  const repeats=Math.max(1,Math.ceil((target+separator.length)/(clean.length+separator.length)));
+  return Array(repeats).fill(clean).join(separator);
  }
 
  function speak(text,lang){if(!document.getElementById('jpKeyNarration')?.checked||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='Hindi'?'hi-IN':'en-IN';u.voice=speechSynthesis.getVoices().find(v=>lang==='Hindi'?/^hi[-_]/i.test(v.lang):/^en[-_]IN/i.test(v.lang))||null;u.rate=lang==='Hindi'?.8:.9;speechSynthesis.speak(u)}

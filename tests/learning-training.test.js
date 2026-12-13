@@ -17,7 +17,9 @@ test('All 216 stages preserve unique lesson IDs and guide coverage at every dura
    assert.ok(!ids.has(l.key));ids.add(l.key);
    for(const minutes of [3,5,10]){
     const text=g.expandLesson(l,minutes).normalize('NFC');
-    assert.ok(text.length>0);
+    const min=minutes*(l.level==='Basic'?150:l.level==='Intermediate'?180:l.level==='Advanced'?225:250);
+    assert.ok(text.length>=min,l.key+' '+minutes+'m: matter too short');
+    assert.ok(text.length<min+l.text.trim().length+2,l.key+' '+minutes+'m: excess repeats');
     if(t.id==='remington-gail'){
      for(const {segment} of g.graphemes(text,lang))assert.ok(g.gailKeys(segment)?.every(Boolean),l.key+' '+segment);
     }else{
@@ -47,10 +49,12 @@ test('InScript uses the same mapping for ए on all stages and number-row macros
  assert.equal(g.nextKey('ज्ञ',0,'Hindi','inscript').code,'Digit5');
  assert.equal(g.nextKey('ज्ञ',0,'Hindi','inscript').shift,true);
 });
-test('Beginner drills are bounded, all legacy matter is ASCII, and control drills include Enter',()=>{
+test('Beginner drills have enough matter at 3, 5 and 10 minutes; legacy and Enter are preserved',()=>{
  for(const [lang,t] of [['English',{id:'qwerty'}],...c.tracks.map(t=>['Hindi',t])]){
   const stages=c.stages(lang,t);
-  assert.ok(g.expandLesson(stages[0],3).split(/\s+/).length<50);
+  const sizes=[3,5,10].map(n=>g.expandLesson(stages[0],n).length);
+  assert.ok(sizes[0]>=450&&sizes[1]>=750&&sizes[2]>=1500);
+  assert.ok(sizes[0]<sizes[1]&&sizes[1]<sizes[2]);
   assert.ok(stages[12].text.includes('\n'));
   if(/^(krutidev|devlys|chanakya)/.test(t.id))for(const l of stages)assert.match(l.text,/^[\x20-\x7e\n]+$/);
  }
@@ -93,13 +97,13 @@ function fixture({lang='English',track='qwerty',matter='ab',fail=false}={}){
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 test('Timer expiry saves partial attempt once, freezes duration and does not unlock next stage',async()=>{
  const f=fixture();f.type('a');f.advance(190000);await flush();
- assert.equal(f.posts.length,1);assert.equal(f.posts[0].duration,180);assert.equal(f.posts[0].score,50);
+ assert.equal(f.posts.length,1);assert.equal(f.posts[0].duration,180);assert.equal(f.posts[0].score,g.stageScore(1,f.ctx.S.learning.text.length));
  assert.equal(f.ta.disabled,true);assert.equal(f.element('jpNextLearning').disabled,true);
  await f.ctx.window.finishGuidedV3('English','qwerty',0);assert.equal(f.posts.length,1);
 });
 test('Completing matter saves once, unlocks next only after success, and voice announces new key',async()=>{
  const f=fixture();f.type('a');assert.ok(f.spoken.some(x=>x.includes('b')));
- f.advance(1000);f.type('b');await flush();
+ f.advance(1000);for(const ch of f.ctx.S.learning.text.slice(1))f.type(ch);await flush();
  assert.equal(f.posts.length,1);assert.equal(f.posts[0].score,100);
  assert.equal(f.element('jpNextLearning').disabled,false);assert.equal(f.ta.disabled,true);
 });
@@ -114,11 +118,14 @@ test('GAIL guides and accepts each physical key in the correct sequence',async()
  f.press('KeyD','d');assert.equal(f.ctx.S.learning.errors,1);
  f.press('KeyF','f');assert.equal(f.ctx.S.learning.accepted,'');
  f.press('KeyD','d');assert.equal(f.ctx.S.learning.accepted,'कि');
+ for(const {segment} of g.graphemes(f.ctx.S.learning.text.slice('कि'.length),'Hindi'))for(const key of g.gailKeys(segment))f.press(key.code,key.code,key.shift);
  await flush();assert.equal(f.posts[0].score,100);
 });
 test('Enter and Backspace operate inside Learning without changing exam typing',async()=>{
  const f=fixture({matter:'ab\nc'});f.type('a');f.type('b');
  f.press('Backspace','Backspace');assert.equal(f.ctx.S.learning.accepted,'a');
- f.type('b');f.press('Enter','Enter');f.type('c');await flush();
+ f.type('b');f.press('Enter','Enter');f.type('c');
+ for(const ch of f.ctx.S.learning.text.slice(4))ch==='\n'?f.press('Enter','Enter'):f.type(ch);
+ await flush();
  assert.equal(f.posts[0].score,100);
 });
