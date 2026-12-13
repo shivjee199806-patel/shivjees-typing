@@ -117,3 +117,9 @@ test('Only the two Practice language choice cards get wide equal columns',()=>{
  assert.match(css,/#app \.page > \.jp-practice-choice-grid > button\.exam-card\s*\{\s*width: 100% !important/);
  assert.match(css,/@media \(max-width: 520px\) \{\s*#app \.page > \.jp-practice-choice-grid \{ grid-template-columns: minmax\(0,1fr\)/);
 });
+
+test('Exam directory standalone search is centered without changing multi-control toolbars',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../public/step-navigation.css'),'utf8');
+ assert.match(css,/#app \.exam-searchbar:has\(> \.exam-searchbox:only-child #examSearch\)\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\)[^}]*justify-items: center/);
+ assert.match(css,/#app \.exam-searchbar > \.exam-searchbox:only-child:has\(#examSearch\)\s*\{[^}]*width: min\(100%, 820px\)[^}]*margin-inline: auto/);
+});

@@ -64,22 +64,23 @@ test('Beginner drills have enough matter at 3, 5 and 10 minutes; legacy and Ente
  assert.equal(g.durationSeconds(1000,181000,3),180);
  assert.equal(g.durationSeconds(1000,999000,3),180);
 });
-function fixture({lang='English',track='qwerty',matter='ab',fail=false}={}){
+function fixture({lang='English',track='qwerty',matter='ab',fail=false,fontAvailable=false}={}){
  let now=1_000_000,tick,ready;
- const elements=new Map(),posts=[],spoken=[];
+ const elements=new Map(),posts=[],spoken=[],fonts=[];
  function element(id){
   if(!elements.has(id))elements.set(id,{value:id==='jpLearnMinutes'?'3':'',checked:true,disabled:false,isConnected:true,
-   style:{setProperty(){}},events:{},addEventListener(name,fn){this.events[name]=fn},focus(){},setSelectionRange(){},
+   style:{setProperty(){}},children:[],append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[];this.innerHTML=''},setAttribute(){},events:{},addEventListener(name,fn){this.events[name]=fn},focus(){},setSelectionRange(){},
    getBoundingClientRect(){return {top:0,bottom:200,width:0}},querySelector(){return null},before(){},classList:{add(){},remove(){}}});
   return elements.get(id);
  }
  const speech={cancel(){},getVoices(){return []},speak(u){spoken.push(u.text)}};
  const ctx=vm.createContext({
   window:{speechSynthesis:speech,addEventListener(name,fn){if(name==='DOMContentLoaded')ready=fn},removeEventListener(){}},
-  document:{getElementById:element,querySelector:element,querySelectorAll(){return []},createElement:element,body:{contains(){return true}}},
+  document:{getElementById:element,querySelector:element,querySelectorAll(){return []},createElement:element,createTextNode:x=>x,fonts:{add:f=>fonts.push(f)},body:{contains(){return true}}},
+  FontFace:class{constructor(name,source){this.name=name;this.source=source}async load(){if(typeof this.source==='string'&&!fontAvailable)throw Error('Font unavailable');return this}},
   speechSynthesis:speech,SpeechSynthesisUtterance:class{constructor(text){this.text=text}},
   Date:class extends Date{static now(){return now}},S:{user:{id:1}},
-  HINDI_LEARNING_TRACKS:[{id:'remington-gail',name:'GAIL',layout:'GAIL'}],
+  HINDI_LEARNING_TRACKS:[{id:'remington-gail',name:'GAIL',layout:'GAIL'},{id:'krutidev011',name:'Kruti Dev 011',layout:'Kruti Dev 011'}],
   learnerStages:()=>[{key:'v3-test-03',title:'Home Row',level:'Basic',text:matter,instruction:'test'},{key:'v3-test-04',title:'Next',level:'Basic',text:'b'}],
   esc:x=>String(x),setApp(){elements.clear()},showToast(){},
   async api(url,opts){posts.push({url,...JSON.parse(opts.body)});if(fail){fail=false;throw Error('test failure')}},
@@ -91,7 +92,7 @@ function fixture({lang='English',track='qwerty',matter='ab',fail=false}={}){
  element('jpNextLearning').disabled=true;
  const ta=element('guidedTypingV3');
  const send=(name,props)=>ta.events[name]({preventDefault(){},...props});
- return {ctx,posts,spoken,ta,element,send,advance(ms){now+=ms;tick?.()},type(ch){send('beforeinput',{inputType:'insertText',data:ch})},
+ return {ctx,posts,spoken,fonts,ta,element,send,advance(ms){now+=ms;tick?.()},type(ch){send('beforeinput',{inputType:'insertText',data:ch})},
   press(code,key,shiftKey=false){send('keydown',{code,key,shiftKey})}};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
@@ -128,4 +129,43 @@ test('Enter and Backspace operate inside Learning without changing exam typing',
  for(const ch of f.ctx.S.learning.text.slice(4))ch==='\n'?f.press('Enter','Enter'):f.type(ch);
  await flush();
  assert.equal(f.posts[0].score,100);
+});
+
+// Construct only the metadata necessary for parser tests. The browser
+// FontFace mock deliberately does not claim this is a real installed font.
+function fixtureFont(name){
+ const length=name.length*2,buffer=new ArrayBuffer(46+length),v=new DataView(buffer);
+ v.setUint32(0,0x00010000);v.setUint16(4,1);v.setUint32(12,0x6e616d65);v.setUint32(20,28);v.setUint32(24,18+length);
+ v.setUint16(30,1);v.setUint16(32,18);v.setUint16(34,3);v.setUint16(40,1);v.setUint16(42,length);
+ for(let i=0;i<name.length;i++)v.setUint16(46+i*2,name.charCodeAt(i));
+ return buffer;
+}
+test('Exact font matching rejects Mangal and other Kruti Dev variants',()=>{
+ assert.deepEqual(g.exactLegacyNames('krutidev011'),['Kruti Dev 011','KrutiDev011']);
+ assert.deepEqual(g.exactLegacyNames('devlys'),['DevLys 010','DevLys010']);
+ assert.equal(g.matchesLegacyFont(fixtureFont('Kruti Dev 011'),'krutidev011'),true);
+ assert.equal(g.matchesLegacyFont(fixtureFont('Kruti Dev 010'),'krutidev011'),false);
+ assert.equal(g.matchesLegacyFont(fixtureFont('Mangal'),'krutidev011'),false);
+ assert.throws(()=>g.fontNamesFromSfnt(new ArrayBuffer(8)));
+});
+test('An absent exact legacy font blocks typing and never shows ASCII matter',async()=>{
+ const f=fixture({lang:'Hindi',track:'krutidev011',matter:'asdfg'});await flush();
+ assert.equal(f.ta.disabled,true);
+ assert.equal(f.element('jpSaveLearning').disabled,true);
+ assert.equal(f.element('jpLearningPassage').innerHTML,'');
+ f.type('a');assert.equal(f.ctx.S.learning.accepted,'');
+ assert.equal(f.ctx.S.learning.start,0);
+ const picker=f.element('input');picker.files=[{size:100,arrayBuffer:async()=>fixtureFont('Mangal')}];await picker.onchange();
+ assert.equal(f.ta.disabled,true);
+ picker.files=[{size:100,arrayBuffer:async()=>fixtureFont('Kruti Dev 011')}];await picker.onchange();await flush();
+ assert.equal(f.ta.disabled,false);
+ assert.equal(f.element('jpLearningPassage').style.fontFamily,'"jp-exact-krutidev011"');
+ f.type('a');assert.equal(f.ctx.S.learning.accepted,'a');
+});
+test('Installed exact font uses only selected local family, not a substitute',async()=>{
+ const f=fixture({lang:'Hindi',track:'krutidev011',matter:'asdfg',fontAvailable:true});await flush();
+ assert.equal(f.ta.disabled,false);
+ assert.equal(f.fonts[0].source,'local("Kruti Dev 011"), local("KrutiDev011")');
+ assert.equal(f.element('jpLearningPassage').style.fontFamily,'"jp-exact-krutidev011"');
+ assert.match(f.element('jpLearningPassage').innerHTML,/>a</);
 });

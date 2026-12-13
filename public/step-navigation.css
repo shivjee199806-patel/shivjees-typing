@@ -12,6 +12,18 @@
   transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 #app #examSearch::placeholder, #app #pickerSearch::placeholder { color: #385c78 !important; opacity: 1; }
+/* Folder-only search occupies the middle of the directory. Older search
+   toolbars with type/order controls keep their original columns. */
+#app .exam-searchbar:has(> .exam-searchbox:only-child #examSearch) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+}
+#app .exam-searchbar > .exam-searchbox:only-child:has(#examSearch) {
+  width: min(100%, 820px);
+  min-width: 0;
+  margin-inline: auto;
+}
 #app .exam-searchbox:has(#examSearch) { position: relative; }
 #app .exam-searchbox:has(#examSearch) #examSearch { padding-left: 51px !important; }
 #app .exam-searchbox:has(#examSearch) span {

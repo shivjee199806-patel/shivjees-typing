@@ -8,6 +8,42 @@
   [['Ctrl','ControlLeft','w15'],['Win','MetaLeft','w15'],['Alt','AltLeft','w15'],['Space','Space','space'],['Alt','AltRight','w15'],['Menu','ContextMenu','w15'],['Ctrl','ControlRight','w15']]
  ];
  const legacyIds=['krutidev','krutidev010','krutidev011','krutidev012','krutidev013','krutidev014','krutidev015','krutidev016','devlys','chanakya'];
+ // Exact, local legacy font names; never replace a selected face with Mangal
+ // or a different Kruti Dev version.
+ function exactLegacyNames(track){
+  if(track==='krutidev')return ['Kruti Dev 010','KrutiDev010'];
+  if(/^krutidev01[0-6]$/.test(track)){const n=track.slice(-3);return ['Kruti Dev '+n,'KrutiDev'+n]}
+  if(track==='devlys')return ['DevLys 010','DevLys010'];
+  if(track==='chanakya')return ['Chanakya'];
+  return [];
+ }
+ const normalizeFontName=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/regular$/,'');
+ // Inspect the name table of a user-selected, local SFNT font. No upload,
+ // no network requests, and no accepting other font families as substitutes.
+ function fontNamesFromSfnt(buffer){
+  const v=new DataView(buffer),len=v.byteLength;
+  if(len<12||![0x00010000,0x4f54544f,0x74727565].includes(v.getUint32(0)))throw Error('Select an original TTF or OTF font file.');
+  const tables=v.getUint16(4);if(12+tables*16>len)throw Error('Invalid font file.');
+  let table=-1,size=0;
+  for(let i=0;i<tables;i++){const at=12+i*16;if(v.getUint32(at)===0x6e616d65){table=v.getUint32(at+8);size=v.getUint32(at+12);break}}
+  if(table<0||size<6||table+size>len)throw Error('Font name metadata not found.');
+  const count=v.getUint16(table+2),strings=table+v.getUint16(table+4),names=[];
+  if(table+6+count*12>table+size||strings>table+size)throw Error('Invalid font name metadata.');
+  for(let i=0;i<count;i++){
+   const at=table+6+i*12,platform=v.getUint16(at),id=v.getUint16(at+6),length=v.getUint16(at+8),start=strings+v.getUint16(at+10);
+   if(![1,4,6,16].includes(id)||start+length>table+size)continue;
+   let name='';
+   if(platform===0||platform===3){if(length%2)continue;for(let j=0;j<length;j+=2)name+=String.fromCharCode(v.getUint16(start+j))}
+   else if(platform===1){for(let j=0;j<length;j++)name+=String.fromCharCode(v.getUint8(start+j))}
+   if(name)names.push(name);
+  }
+  return names;
+ }
+ function matchesLegacyFont(buffer,track){
+  const names=exactLegacyNames(track).map(normalizeFontName);
+  return fontNamesFromSfnt(buffer).some(name=>names.includes(normalizeFontName(name)));
+ }
+ const exactFontCache=new Map();
  const inscript={Digit1:['1','ऍ'],Digit2:['2','ॅ'],Digit3:['3','्र'],Digit4:['4','र्'],Digit5:['5','ज्ञ'],Digit6:['6','त्र'],Digit7:['7','क्ष'],Digit8:['8','श्र'],Digit9:['9','('],Digit0:['0',')'],KeyQ:['ौ','औ'],KeyW:['ै','ऐ'],KeyE:['ा','आ'],KeyR:['ी','ई'],KeyT:['ू','ऊ'],KeyY:['ब','भ'],KeyU:['ह','ङ'],KeyI:['ग','घ'],KeyO:['द','ध'],KeyP:['ज','झ'],BracketLeft:['ड','ढ'],BracketRight:['़','ञ'],Backslash:['ॉ','ऑ'],KeyA:['ो','ओ'],KeyS:['े','ए'],KeyD:['्','अ'],KeyF:['ि','इ'],KeyG:['ु','उ'],KeyH:['प','फ'],KeyJ:['र','ऱ'],KeyK:['क','ख'],KeyL:['त','थ'],Semicolon:['च','छ'],Quote:['ट','ठ'],KeyZ:['ॆ','ऎ'],KeyX:['ं','ँ'],KeyC:['म','ण'],KeyV:['न','ऩ'],KeyB:['व','ऴ'],KeyN:['ल','ळ'],KeyM:['स','श'],Comma:[',','ष'],Period:['.','।'],Slash:['य','य़'],Equal:['ृ','ऋ'],Minus:['-','ः']};
  // Hindi Indic Input 3 GAIL: normal and Shift layers (not CBI or Kruti Dev).
  const remington={Backquote:['़','द्य'],Digit1:['1','।'],Digit2:['2','/'],Digit3:['3','ः'],Digit4:['4','*'],Digit5:['5','-'],Digit6:['6','‘'],Digit7:['7','’'],Digit8:['8','द्ध'],Digit9:['9','त्र'],Digit0:['0','ऋ'],Minus:[';','.'],Equal:['ृ','्'],KeyQ:['ु','फ'],KeyW:['ू','ॅ'],KeyE:['म','म्'],KeyR:['त','त्'],KeyT:['ज','ज्'],KeyY:['ल','ल्'],KeyU:['न','न्'],KeyI:['प','प्'],KeyO:['व','व्'],KeyP:['च','च्'],BracketLeft:['ख्','क्ष्'],BracketRight:[',','द्व'],Backslash:['(',')'],KeyA:['ं','ा'],KeyS:['े','ै'],KeyD:['क','क्'],KeyF:['ि','थ्'],KeyG:['ह','ळ'],KeyH:['ी','भ्'],KeyJ:['र','श्र'],KeyK:['ा','ज्ञ'],KeyL:['स','स्'],Semicolon:['य','रू'],Quote:['श्','ष्'],KeyZ:['्र','र्'],KeyX:['ग','ग्'],KeyC:['ब','ब्'],KeyV:['अ','ट'],KeyB:['इ','ठ'],KeyN:['द','छ'],KeyM:['उ','ड'],Comma:['ए','ढ'],Period:['ण्','झ'],Slash:['ध्','घ्']};
@@ -67,7 +103,7 @@
   const e=ease(u),lift=10*Math.sin(Math.PI*u);
   return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-lift,lift};
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={handTarget,handPose,spritePose,fingerMasks,ascii,nextKey,gailKeys,graphemes,stageScore,durationSeconds,expandLesson};return}
+ if(typeof module!=='undefined'&&module.exports){module.exports={handTarget,handPose,spritePose,fingerMasks,ascii,nextKey,gailKeys,graphemes,stageScore,durationSeconds,expandLesson,exactLegacyNames,fontNamesFromSfnt,matchesLegacyFont};return}
  const handMotion=new WeakMap();
  function moveHand(group,right,target,code,repeat=false,snap=false){
   const old=handMotion.get(group),mirror=right?'translate(760 0) scale(-1 1) ':'';
@@ -142,30 +178,77 @@
   setApp(`<div class="page jp-learn-shell"><div class="jp-lesson-bar"><button class="btn btn-white jp-course-back" onclick="learning();setTimeout(()=>{openLearningFolderV3('${lang}');setTimeout(()=>renderLearningCourseV3('${lang}','${trackId}'),0)},0)">← Course</button><div class="jp-lesson-title"><small>${esc(track.name)} · Stage ${index+1}/${learnerStages(lang,track).length}</small><strong>${esc(base.title)}</strong></div><details class="jp-posture-tips"><summary>बैठने का तरीका ⓘ</summary><div><b>${esc(base.level)} · ${esc(base.title)}</b><p>${esc(base.instruction)}</p><ul><li>पीठ सीधी, दोनों पैर जमीन पर रखें।</li><li>कलाई सीधी और कंधे ढीले रखें।</li><li>नज़र matter पर रखें, रंगीन उँगली से key दबाएँ।</li></ul></div></details></div><div class="jp-learning-workspace"><section class="card jp-matter-card"><div class="jp-matter-heading"><div><span class="jp-panel-kicker">TYPE & LEARN</span><h3>यहीं टाइप करें</h3></div><span id="jpLearnClock" class="jp-clock"></span></div><div class="jp-learning-controls"><label><select id="jpLearnMinutes" class="select" aria-label="Learning duration"><option value="3">3 Minutes</option><option value="5">5 Minutes</option><option value="10">10 Minutes</option></select></label><label class="jp-key-voice"><input id="jpKeyNarration" type="checkbox" checked> Voice</label><button class="btn btn-white" id="jpRestartLearning">↻ Restart</button></div><div class="jp-learn-legend"><span class="good">● सही</span><span class="now">● अभी दबाएँ</span><span class="bad">● गलत</span></div><div class="jp-inline-typing" id="jpInlineTyping"><div id="jpLearningPassage" class="jp-word-passage"></div><textarea id="guidedTypingV3" class="jp-inline-capture" aria-label="Learning matter: type the highlighted character" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div><div class="jp-learning-status"><span id="guidedStatsV3" class="badge"></span><span class="jp-type-hint">Matter पर क्लिक करें</span></div><div class="jp-lesson-actions"><button class="btn btn-primary" onclick="finishGuidedV3('${lang}','${trackId}',${index})" id="jpSaveLearning">Save attempt</button>${index<learnerStages(lang,track).length-1?` <button class="btn btn-soft" id="jpNextLearning" disabled onclick="startGuidedLessonV3('${lang}','${trackId}',${index+1})">Next →</button>`:''}</div></section>${keyboard(lang,trackId)}</div></div>`);
 
   const ta=document.getElementById('guidedTypingV3'),pass=document.getElementById('jpLearningPassage'),clock=document.getElementById('jpLearnClock');let wrong=false,composing=false,ended=false,timer,segments=[],lastGuide='',wanted=[],gailStep=0;const gail=lang==='Hindi'&&trackId==='remington-gail';
-  if(lang==='Hindi'&&legacyIds.includes(trackId)&&trackId!=='chanakya'){
-   const fonts=trackId==='devlys'?['DevLys 010','DevLys']:[track.layout];
-   pass.style.fontFamily=fonts.map(f=>'"'+f+'"').join(',')+',monospace';
-   const canvas=document.createElement('canvas'),cx=canvas.getContext('2d'),sample='asdfg Hkkjr dk;kZy;';
-   if(cx){cx.font='24px monospace';const ref=cx.measureText(sample).width;
-    if(!fonts.some(f=>{cx.font='24px "'+f+'", monospace';return Math.abs(cx.measureText(sample).width-ref)>.1})){
-     const notice=document.createElement('p');notice.className='muted';notice.textContent='यह legacy font आपके device पर नहीं मिला। सही Hindi glyphs के लिए चुना हुआ font install करें; physical key drill फिर भी उपलब्ध है।';pass.before(notice);
-    }}
+  const fontNames=lang==='Hindi'?exactLegacyNames(trackId):[],needsExactFont=fontNames.length>0;
+  let fontReady=!needsExactFont,fontStatus='Checking '+(fontNames[0]||'')+'…',fontBusy=false;
+  const fontAlias='jp-exact-'+trackId;
+  function activeLesson(){return S.learning===lesson&&pass.isConnected}
+  async function useExactFont(face){
+   if(!activeLesson())return;
+   document.fonts.add(face);exactFontCache.set(trackId,face);
+   fontReady=true;pass.style.fontFamily='"'+fontAlias+'"';
+   // Render each key in the actual selected face; keep its physical label
+   // beneath it so the corresponding English key is still recognizable.
+   const base="\`-=[]\\;',./",shift="~_+{}|:\"<>?";
+   for(const row of rows)for(const [label,code] of row){
+    if(!/^(Key[A-Z]|Digit[0-9]|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash)$/.test(code))continue;
+    const raw=code.startsWith('Key')?label.toLowerCase():label;
+    const upper=code.startsWith('Key')?label:code.startsWith('Digit')?'!@#$%^&*()'[(Number(raw)+9)%10]:shift[base.indexOf(raw)];
+    const el=document.querySelector('.jp-key[data-code="'+code+'"]');if(!el)continue;
+    el.replaceChildren();
+    const glyph=document.createElement('span');glyph.style.fontFamily='"'+fontAlias+'"';glyph.textContent=raw;
+    const small=document.createElement('small');small.append(document.createTextNode(label+' · '));
+    const shifted=document.createElement('span');shifted.style.fontFamily='"'+fontAlias+'"';shifted.textContent=upper||raw;small.append(shifted);el.append(glyph,small);
+   }
+   const hint=document.querySelector('.jp-type-hint');if(hint)hint.textContent=fontNames[0]+' · English keyboard';
+   reset();
+  }
+  function showFontGate(){
+   if(fontReady||!activeLesson())return;
+   pass.style.fontFamily='';pass.replaceChildren();
+   const panel=document.createElement('div');panel.style.cssText='display:grid;gap:12px;justify-items:start;padding:18px;font:inherit;white-space:normal';
+   const title=document.createElement('strong');title.textContent=fontStatus;panel.append(title);
+   if(!fontBusy){
+    const note=document.createElement('small');note.className='muted';note.textContent='इस course के लिए ठीक यही font चुनें। File आपके device पर ही रहेगी।';panel.append(note);
+    const input=document.createElement('input');input.type='file';input.accept='.ttf,.otf';input.setAttribute('aria-label','Select '+fontNames[0]+' font');
+    input.onchange=async()=>{
+     const file=input.files?.[0];if(!file||!activeLesson())return;
+     fontBusy=true;fontStatus='Loading '+fontNames[0]+'…';showFontGate();
+     try{
+      if(file.size>16*1024*1024)throw Error('Font file is too large.');
+      const data=await file.arrayBuffer();
+      if(!matchesLegacyFont(data,trackId))throw Error('Selected font does not match '+fontNames[0]+'.');
+      const face=await new FontFace(fontAlias,data).load();await useExactFont(face);
+     }catch(error){if(activeLesson()){fontStatus=error.message||('Select '+fontNames[0]);fontBusy=false;showFontGate()}}
+    };panel.append(input);
+   }
+   pass.append(panel);
+   ta.disabled=true;document.getElementById('jpSaveLearning').disabled=true;
+  }
+  async function loadExactFont(){
+   if(!needsExactFont)return;
+   const existing=exactFontCache.get(trackId);
+   if(existing){await useExactFont(existing);return}
+   fontBusy=true;showFontGate();
+   try{
+    const src=fontNames.map(name=>'local("'+name+'")').join(', ');
+    const face=await new FontFace(fontAlias,src).load();await useExactFont(face);
+   }catch(_){if(activeLesson()){fontBusy=false;fontStatus=fontNames[0]+' font चुनें';showFontGate()}}
   }
   if(trackId==='chanakya'){const notice=document.createElement('p');notice.className='muted';notice.textContent='Physical key drill only — Chanakya Hindi font mapping verification pending.';pass.before(notice)}
   if(gail){const notice=document.createElement('p');notice.className='muted';notice.textContent='Remington GAIL: physical key अभ्यास के लिए English (US) keyboard चुनें। मात्राओं और संयुक्त अक्षरों का सही key क्रम highlight होगा।';pass.before(notice)}
   function currentGail(){const seg=segments.find(x=>x.index===lesson.accepted.length);return seg&&{...seg,keys:gailKeys(seg.segment)}}
 
-  const focus=()=>{if(ended)return;ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)};
-  function guide(announce=false,repeat=false){const pos=lesson.accepted.length,g=gail?currentGail():null,key=gail?g?.keys?.[gailStep]:nextKey(lesson.text,pos,lang,trackId);wanted=[];document.querySelectorAll('.jp-key.active,.jp-key.shift-needed').forEach(e=>e.classList.remove('active','shift-needed'));const label=g&&g.segment!==' '&&g.segment!=='\n'?g.segment.trim():lesson.text[pos]===' '?'Space':lesson.text[pos]==='\n'?'Enter':Array.from(lesson.text.slice(pos))[0]||'';let text='अभ्यास पूरा हुआ / Completed';if(label){if(key){const before=Array.from(lesson.text.slice(0,pos));const previous=before.length?nextKey(before[before.length-1],0,lang,trackId):null;const spaceOnLeft=key.code==='Space'&&previous&&finger(previous.code)[0]==='left';wanted.push(spaceOnLeft?'SpaceLeft':key.code);document.querySelector(`.jp-key[data-code="${key.code}"]`)?.classList.add('active');const [h,f]=spaceOnLeft?['left','thumb']:finger(key.code);text=lang==='Hindi'?`${label} — ${h==='left'?'बाएँ':'दाएँ'} हाथ की ${fingerNames[f][0]}`:`${label} — ${h} ${fingerNames[f][1]}`;if(g?.keys?.length>1)text+=' · '+key.code.replace(/^Key|^Digit/,'')+' ('+(gailStep+1)+'/'+g.keys.length+')';if(key.shift){const shift=h==='left'?'ShiftRight':'ShiftLeft';wanted.push(shift);document.querySelector(`.jp-key[data-code="${shift}"]`)?.classList.add('shift-needed');text+=' + '+(h==='left'?'Right':'Left')+' Shift'}}else{text=`${label} — अपने चुने हुए Hindi keyboard से टाइप करें`}}document.getElementById('jpFingerInstruction').textContent=text;positionHands(wanted,repeat);if(announce&&text!==lastGuide){speak(text,lang);lastGuide=text}}
-  function render(repeat=false,announce=false){const pos=lesson.accepted.length;pass.innerHTML=segments.map(({segment,index:i})=>`<span class="${i+segment.length<=pos?'done':i<=pos&&pos<i+segment.length?(wrong?'current wrong':'current'):''}">${esc(segment)}</span>`).join('');const cur=pass.querySelector('.current');if(cur){const r=cur.getBoundingClientRect(),b=pass.getBoundingClientRect();if(r.bottom>b.bottom-18)pass.scrollTop+=r.bottom-b.bottom+35;else if(r.top<b.top+10)pass.scrollTop-=b.top-r.top+20}document.getElementById('guidedStatsV3').textContent=`${stageScore(pos,lesson.text.length)}% complete · ${lesson.errors} errors`;guide(announce,repeat)}
+  const focus=()=>{if(ended||!fontReady)return;ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)};
+  function guide(announce=false,repeat=false){if(!fontReady)return;const pos=lesson.accepted.length,g=gail?currentGail():null,key=gail?g?.keys?.[gailStep]:nextKey(lesson.text,pos,lang,trackId);wanted=[];document.querySelectorAll('.jp-key.active,.jp-key.shift-needed').forEach(e=>e.classList.remove('active','shift-needed'));const label=g&&g.segment!==' '&&g.segment!=='\n'?g.segment.trim():lesson.text[pos]===' '?'Space':lesson.text[pos]==='\n'?'Enter':Array.from(lesson.text.slice(pos))[0]||'';let text='अभ्यास पूरा हुआ / Completed';if(label){if(key){const before=Array.from(lesson.text.slice(0,pos));const previous=before.length?nextKey(before[before.length-1],0,lang,trackId):null;const spaceOnLeft=key.code==='Space'&&previous&&finger(previous.code)[0]==='left';wanted.push(spaceOnLeft?'SpaceLeft':key.code);document.querySelector(`.jp-key[data-code="${key.code}"]`)?.classList.add('active');const [h,f]=spaceOnLeft?['left','thumb']:finger(key.code);text=lang==='Hindi'?`${label} — ${h==='left'?'बाएँ':'दाएँ'} हाथ की ${fingerNames[f][0]}`:`${label} — ${h} ${fingerNames[f][1]}`;if(g?.keys?.length>1)text+=' · '+key.code.replace(/^Key|^Digit/,'')+' ('+(gailStep+1)+'/'+g.keys.length+')';if(key.shift){const shift=h==='left'?'ShiftRight':'ShiftLeft';wanted.push(shift);document.querySelector(`.jp-key[data-code="${shift}"]`)?.classList.add('shift-needed');text+=' + '+(h==='left'?'Right':'Left')+' Shift'}}else{text=`${label} — अपने चुने हुए Hindi keyboard से टाइप करें`}}document.getElementById('jpFingerInstruction').textContent=text;positionHands(wanted,repeat);if(announce&&text!==lastGuide){speak(text,lang);lastGuide=text}}
+  function render(repeat=false,announce=false){if(!fontReady){showFontGate();return}const pos=lesson.accepted.length;pass.innerHTML=segments.map(({segment,index:i})=>`<span class="${i+segment.length<=pos?'done':i<=pos&&pos<i+segment.length?(wrong?'current wrong':'current'):''}">${esc(segment)}</span>`).join('');const cur=pass.querySelector('.current');if(cur){const r=cur.getBoundingClientRect(),b=pass.getBoundingClientRect();if(r.bottom>b.bottom-18)pass.scrollTop+=r.bottom-b.bottom+35;else if(r.top<b.top+10)pass.scrollTop-=b.top-r.top+20}document.getElementById('guidedStatsV3').textContent=`${stageScore(pos,lesson.text.length)}% complete · ${lesson.errors} errors`;guide(announce,repeat)}
   function finishAttempt(message,at=Date.now()){if(ended)return;ended=true;lesson.endedAt=at;ta.disabled=true;clearInterval(timer);clock.textContent=message;void window.finishGuidedV3(lang,trackId,index)}
   function expired(){if(lesson.start&&Date.now()>=lesson.start+lesson.minutes*60000){finishAttempt('समय पूरा / Time completed',lesson.start+lesson.minutes*60000);return true}return false}
-  function startClock(){if(lesson.start||ended)return;lesson.start=Date.now();timer=setInterval(()=>{if(!document.body.contains(ta)){dispose();return}if(expired())return;const left=Math.max(0,Math.ceil((lesson.start+lesson.minutes*60000-Date.now())/1000));clock.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')} remaining`},250)}
-  function reject(){if(ended||expired())return;startClock();const missed=segments.find(x=>x.index<=lesson.accepted.length&&x.index+x.segment.length>lesson.accepted.length)?.segment;if(missed&&missed.trim())weak.set(missed,(weak.get(missed)||0)+1);lesson.errors++;lesson.attempts++;wrong=true;ta.value=lesson.accepted;focus();render()}
-  function commit(value){if(ended||expired())return;const expected=lesson.text,old=lesson.accepted;value=String(value).normalize('NFC');if(value===old){ta.value=old;focus();return}startClock();if(value.length<=old.length||!value.startsWith(old)||!expected.startsWith(value)){reject();return}lesson.attempts+=value.length-old.length;lesson.accepted=value;gailStep=0;ta.value=value;wrong=false;render(true,true);focus();if(value===expected)finishAttempt('पूरा matter सही / Matter completed')}
-  function backspace(){if(ended||expired())return;if(gailStep){gailStep--;wrong=false;render(true,true);return}if(wrong){wrong=false;render();return}const prev=graphemes(lesson.accepted,lang).pop();if(prev){lesson.accepted=lesson.accepted.slice(0,prev.index);ta.value=lesson.accepted;render(true,true)}focus()}
+  function startClock(){if(!fontReady||lesson.start||ended)return;lesson.start=Date.now();timer=setInterval(()=>{if(!document.body.contains(ta)){dispose();return}if(expired())return;const left=Math.max(0,Math.ceil((lesson.start+lesson.minutes*60000-Date.now())/1000));clock.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')} remaining`},250)}
+  function reject(){if(!fontReady||ended||expired())return;startClock();const missed=segments.find(x=>x.index<=lesson.accepted.length&&x.index+x.segment.length>lesson.accepted.length)?.segment;if(missed&&missed.trim())weak.set(missed,(weak.get(missed)||0)+1);lesson.errors++;lesson.attempts++;wrong=true;ta.value=lesson.accepted;focus();render()}
+  function commit(value){if(!fontReady||ended||expired())return;const expected=lesson.text,old=lesson.accepted;value=String(value).normalize('NFC');if(value===old){ta.value=old;focus();return}startClock();if(value.length<=old.length||!value.startsWith(old)||!expected.startsWith(value)){reject();return}lesson.attempts+=value.length-old.length;lesson.accepted=value;gailStep=0;ta.value=value;wrong=false;render(true,true);focus();if(value===expected)finishAttempt('पूरा matter सही / Matter completed')}
+  function backspace(){if(!fontReady||ended||expired())return;if(gailStep){gailStep--;wrong=false;render(true,true);return}if(wrong){wrong=false;render();return}const prev=graphemes(lesson.accepted,lang).pop();if(prev){lesson.accepted=lesson.accepted.slice(0,prev.index);ta.value=lesson.accepted;render(true,true)}focus()}
   ta.addEventListener('keydown',e=>{
-   if(e.key==='Tab')return;if(e.ctrlKey||e.metaKey||e.altKey)return;
+   if(e.key==='Tab')return;if(!fontReady){e.preventDefault();return}if(e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.key==='Backspace'){e.preventDefault();backspace();return}
    if(e.key==='Delete'||e.key.startsWith('Arrow')||['Home','End','PageUp','PageDown'].includes(e.key)){e.preventDefault();return}
    if(ended||expired()){e.preventDefault();return}
@@ -177,14 +260,14 @@
    if(e.key==='Enter'){e.preventDefault();commit(lesson.accepted+'\n');return}
    if(!composing)ta.setSelectionRange(ta.value.length,ta.value.length)
   });
-  ta.addEventListener('beforeinput',e=>{if(ended||expired()){e.preventDefault();return}if(e.isComposing||composing||e.inputType==='insertCompositionText'||e.inputType==='insertFromComposition')return;if(e.inputType==='deleteContentBackward'){e.preventDefault();backspace();return}if(e.inputType.startsWith('delete')||e.inputType.startsWith('history')){e.preventDefault();return}if(e.inputType==='insertText'&&e.data){e.preventDefault();document.getElementById('jpPressedKey').textContent=e.data===' '?'Space':e.data;commit(lesson.accepted+e.data)}else if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();commit(lesson.accepted+'\n')}else if(e.inputType!=='insertText'){e.preventDefault();reject()}});
+  ta.addEventListener('beforeinput',e=>{if(!fontReady||ended||expired()){e.preventDefault();return}if(e.isComposing||composing||e.inputType==='insertCompositionText'||e.inputType==='insertFromComposition')return;if(e.inputType==='deleteContentBackward'){e.preventDefault();backspace();return}if(e.inputType.startsWith('delete')||e.inputType.startsWith('history')){e.preventDefault();return}if(e.inputType==='insertText'&&e.data){e.preventDefault();document.getElementById('jpPressedKey').textContent=e.data===' '?'Space':e.data;commit(lesson.accepted+e.data)}else if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();commit(lesson.accepted+'\n')}else if(e.inputType!=='insertText'){e.preventDefault();reject()}});
   ta.addEventListener('compositionstart',()=>{composing=true});ta.addEventListener('compositionend',()=>{composing=false;commit(ta.value)});ta.addEventListener('input',e=>{if(!composing&&!e.isComposing)commit(ta.value)});
   ['paste','drop','cut'].forEach(name=>ta.addEventListener(name,e=>e.preventDefault()));document.getElementById('jpInlineTyping').addEventListener('click',()=>{focus();guide(true)});
-  function reset(){if(lesson.saving)return;clearInterval(timer);lesson.saved=false;lesson.endedAt=0;gailStep=0;document.getElementById('jpSaveLearning').disabled=false;document.getElementById('jpSaveLearning').textContent='Save attempt';const next=document.getElementById('jpNextLearning');if(next)next.disabled=true;lesson.minutes=Number(document.getElementById('jpLearnMinutes').value)||3;lesson.text=expandLesson(targetBase,lesson.minutes).normalize('NFC');lesson.accepted='';lesson.errors=lesson.attempts=lesson.start=0;wrong=composing=ended=false;lastGuide='';ta.value='';ta.disabled=false;segments=graphemes(lesson.text,lang);clock.textContent=`${String(lesson.minutes).padStart(2,'0')}:00`;clock.title='पहली key से समय शुरू होगा';pass.scrollTop=0;render();focus()}
+  function reset(){if(lesson.saving)return;clearInterval(timer);lesson.saved=false;lesson.endedAt=0;gailStep=0;document.getElementById('jpSaveLearning').disabled=false;document.getElementById('jpSaveLearning').textContent='Save attempt';const next=document.getElementById('jpNextLearning');if(next)next.disabled=true;lesson.minutes=Number(document.getElementById('jpLearnMinutes').value)||3;lesson.text=expandLesson(targetBase,lesson.minutes).normalize('NFC');lesson.accepted='';lesson.errors=lesson.attempts=lesson.start=0;wrong=composing=ended=false;lastGuide='';ta.value='';ta.disabled=!fontReady;segments=graphemes(lesson.text,lang);clock.textContent=`${String(lesson.minutes).padStart(2,'0')}:00`;clock.title='पहली key से समय शुरू होगा';pass.scrollTop=0;render();focus()}
   lesson.freeze=()=>{ended=true;ta.disabled=true;clearInterval(timer);clock.textContent='Attempt ended / अभ्यास समाप्त'};
   document.getElementById('jpKeyNarration').onchange=e=>{lastGuide='';if(e.target.checked)guide(true);else window.speechSynthesis?.cancel()};document.getElementById('jpRestartLearning').onclick=reset;document.getElementById('jpLearnMinutes').onchange=reset;const shell=document.querySelector('.jp-learn-shell'),workspace=document.querySelector('.jp-learning-workspace');
   const fit=()=>{const viewport=window.visualViewport?.height||innerHeight,top=workspace.getBoundingClientRect().top;workspace.style.setProperty('--jp-work-height',Math.max(340,Math.min(640,viewport-Math.max(0,top)-16))+'px');positionHands(wanted,false,true)};
-  const resize=new ResizeObserver(()=>positionHands(wanted,false,true));resize.observe(document.querySelector('.jp-key-surface'));window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);dispose=()=>{clearInterval(timer);resize.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.speechSynthesis?.cancel()};reset();fit();requestAnimationFrame(fit);
+  const resize=new ResizeObserver(()=>positionHands(wanted,false,true));resize.observe(document.querySelector('.jp-key-surface'));window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);dispose=()=>{clearInterval(timer);resize.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit);window.speechSynthesis?.cancel()};reset();fit();requestAnimationFrame(fit);void loadExactFont();
  };
  window.jpLearningUpgradeStart=window.startGuidedLessonV3;
  // The existing completion function is defined later in index.html; install after it.
