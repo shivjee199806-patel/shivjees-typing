@@ -1347,9 +1347,10 @@ app.use('/api',(req,res,next)=>{res.setHeader('Cache-Control','no-store');next()
 // Add only the opt-in result presentation assets to the existing application HTML.
 // All typing controls, scores, and result source templates remain unchanged.
 const resultThemeAssets='<link rel="stylesheet" href="/result-theme.css"><script defer src="/result-theme.js"></script>';
+const navigationAssets='<link rel="stylesheet" href="/step-navigation.css"><script defer src="/step-navigation.js"></script>';
 const originalPublicIndex=fs.readFileSync(path.join(__dirname,'public','index.html'),'utf8');
 const bodyCloseAt=originalPublicIndex.toLowerCase().lastIndexOf('</body>');
-const themedPublicIndex=bodyCloseAt>=0?originalPublicIndex.slice(0,bodyCloseAt)+resultThemeAssets+originalPublicIndex.slice(bodyCloseAt):originalPublicIndex+resultThemeAssets;
+const themedPublicIndex=bodyCloseAt>=0?originalPublicIndex.slice(0,bodyCloseAt)+resultThemeAssets+navigationAssets+originalPublicIndex.slice(bodyCloseAt):originalPublicIndex+resultThemeAssets+navigationAssets;
 const publicIndexBytes=Buffer.from(themedPublicIndex,'utf8');
 const publicIndexGzip=zlib.gzipSync(publicIndexBytes,{level:6});
 function sendPublicIndex(req,res){
